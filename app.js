@@ -1,10 +1,26 @@
-/* New Generation Tutoring School – student exercises */
+/* Student exercises */
 (function () {
   'use strict';
 
   var API = ((window.NGTS_CONFIG || {}).API_URL || '').trim();
   var DEMO = !API;
   var $app = document.getElementById('app');
+
+  /* Each school has its own link. Its index.html sets NGTS_BRAND (id, name, logo), so this file names no school. */
+  var BRAND = window.NGTS_BRAND || { id: 'ngts', name: '', since: '', logo: '' };
+  BRAND.key = BRAND.id === 'ngts' ? 'ngts_' : BRAND.id + '_';
+  var ROOT = BRAND.root || '';
+  function logoHtml(cls) {
+    return BRAND.logo ? '<img class="' + cls + '" src="' + ROOT + BRAND.logo + '" alt="">' : '<span class="' + cls + ' badge-logo" aria-hidden="true">' + BRAND.name.charAt(0) + '</span>';
+  }
+  function applyBrand() {
+    var bl = document.getElementById('brandLogo'), bn = document.getElementById('brandName'), bf = document.getElementById('brandFoot');
+    if (bl) bl.outerHTML = logoHtml('brand-logo');
+    if (bn) bn.textContent = BRAND.name;
+    if (bf) bf.textContent = '© ' + BRAND.name + (BRAND.since ? ' · ' + BRAND.since : '');
+    document.title = 'លំហាត់សិស្ស · ' + BRAND.name;
+  }
+  applyBrand();
 
   /* ---------- text ---------- */
   var T = {
@@ -79,8 +95,8 @@
   };
 
   /* ---------- storage ---------- */
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem('ngts_' + k)); return v == null ? d : v; } catch (e) { return d; } }
-  function store(k, v) { try { localStorage.setItem('ngts_' + k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(BRAND.key + k)); return v == null ? d : v; } catch (e) { return d; } }
+  function store(k, v) { try { localStorage.setItem(BRAND.key + k, JSON.stringify(v)); } catch (e) {} }
 
   var lang = 'km'; // Khmer only
   var student = load('student', null);
@@ -197,7 +213,7 @@
       if (!DEMO) return post(Object.assign({ action: 'signup' }, b));
       var accs = load('demo_accounts', {}), u = b.username.toLowerCase();
       if (accs[u]) return Promise.reject(new Error(t('userTaken')));
-      var st = { id: 'S' + Date.now(), username: u, name: b.name, grade: b.grade, className: b.className, track: b.track || '' };
+      var st = { id: 'S' + Date.now(), school: b.school, username: u, name: b.name, grade: b.grade, className: b.className, track: b.track || '' };
       accs[u] = { pw: b.password, student: st }; store('demo_accounts', accs);
       return Promise.resolve({ token: 'demo.' + st.id, student: st });
     },
@@ -287,7 +303,7 @@
       '<label class="field"><span>' + esc(t('password')) + '</span><input type="password" id="sp" maxlength="64" autocomplete="new-password"><small class="muted">' + esc(t('pwHint')) + '</small></label>' +
       '<label class="field"><span>' + esc(t('password2')) + '</span><input type="password" id="sp2" maxlength="64" autocomplete="new-password"></label>' +
       '<p class="err" id="werr"></p><button class="btn block" type="submit">' + esc(t('signup')) + '</button></form>';
-    render('<div class="card hero"><img src="assets/logo.png" alt=""><h1>' + esc(t('welcome')) + '</h1><p class="sub">' + esc(t('welcomeSub')) + '</p></div>' +
+    render('<div class="card hero">' + logoHtml('hero-logo') + '<h1>' + esc(t('welcome')) + '</h1><p class="sub">' + esc(t('welcomeSub')) + '</p></div>' +
       '<div class="tabs"><button data-a="login" class="' + (authTab === 'login' ? 'on' : '') + '">' + esc(t('login')) + '</button><button data-a="signup" class="' + (authTab === 'signup' ? 'on' : '') + '">' + esc(t('signup')) + '</button></div>' +
       (authTab === 'login' ? loginForm : signupForm));
     [].forEach.call($app.querySelectorAll('[data-a]'), function (b) { b.onclick = function () { authTab = b.dataset.a; viewWelcome(); }; });
@@ -310,7 +326,7 @@
       e.preventDefault();
       var v = function (id) { return document.getElementById(id).value; }, btn = sf.querySelector('button');
       var pc = parseClass(v('sg'));
-      var b = { name: v('sn').trim(), grade: pc.grade, track: pc.track, className: v('sc').trim(), username: v('su').trim(), password: v('sp') };
+      var b = { school: BRAND.id, name: v('sn').trim(), grade: pc.grade, track: pc.track, className: v('sc').trim(), username: v('su').trim(), password: v('sp') };
       var err = !b.name || !b.grade ? t('needName') : !/^\S{3,30}$/.test(b.username) ? t('userHint') : b.password.length < 4 ? t('pwHint') : b.password !== v('sp2') ? t('pwMismatch') : '';
       if (err) { document.getElementById('werr').textContent = err; return; }
       btn.disabled = true;
@@ -497,7 +513,7 @@
         ask(missing ? t('confirmEmpty', kmNum(missing)) : t('confirmSend')).then(function (yes) {
         if (!yes) return;
         btn.disabled = true; btn.textContent = t('sending');
-        api.submit({ token: token, name: student.name, grade: student.grade, track: student.track || '', className: student.className || '', exerciseId: id, answers: answers })
+        api.submit({ token: token, school: BRAND.id, name: student.name, grade: student.grade, track: student.track || '', className: student.className || '', exerciseId: id, answers: answers })
           .then(function (res) {
             var h = history();
             h.unshift({ id: id, title_en: ex.title_en, title_km: ex.title_km, score: res.score, max: res.max, pending: res.pending, at: Date.now() });
@@ -601,7 +617,7 @@
   }
 
   /* ---------- teacher ---------- */
-  var tcode = sessionStorage.getItem('ngts_tcode') || '';
+  var tcode = sessionStorage.getItem(BRAND.key + 'tcode') || '';
   var tTab = 'grade';
 
   /* Per student: average, exercises done, letter, and how the latest scores compare with the first ones. */
@@ -648,13 +664,16 @@
         e.preventDefault();
         var c = document.getElementById('tc').value.trim();
         post({ action: 'teacher_login', code: c }).then(function () {
-          tcode = c; sessionStorage.setItem('ngts_tcode', c); viewTeacher();
+          tcode = c; sessionStorage.setItem(BRAND.key + 'tcode', c); viewTeacher();
         }).catch(function (err) { document.getElementById('terr').textContent = err.message; });
       };
       return;
     }
     loading();
     post({ action: 'teacher_data', code: tcode }).then(function (d) {
+      /* Each link's teacher page shows only its own school. Rows saved before schools existed belong to NGTS. */
+      var mine = function (r) { return (String(r.school || '') || 'ngts') === BRAND.id; };
+      d.pending = (d.pending || []).filter(mine); d.recent = (d.recent || []).filter(mine); d.students = (d.students || []).filter(mine);
       var tabs = '<div class="tabs"><button data-t="grade" class="' + (tTab === 'grade' ? 'on' : '') + '">' + esc(t('toGrade')) + ' (' + d.pending.length + ')</button>' +
         '<button data-t="prog" class="' + (tTab === 'prog' ? 'on' : '') + '">' + esc(t('progress')) + '</button>' +
         '<button data-t="all" class="' + (tTab === 'all' ? 'on' : '') + '">' + esc(t('allRes')) + '</button>' +
@@ -686,7 +705,7 @@
           }).join('') + '</tbody></table></div>';
       }
       render('<div class="hello"><h1>' + esc(t('teacher')) + '</h1><button class="linkbtn" id="tout">' + esc(t('logout')) + '</button></div>' + tabs + body);
-      document.getElementById('tout').onclick = function () { tcode = ''; sessionStorage.removeItem('ngts_tcode'); viewTeacher(); };
+      document.getElementById('tout').onclick = function () { tcode = ''; sessionStorage.removeItem(BRAND.key + 'tcode'); viewTeacher(); };
       [].forEach.call($app.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { tTab = b.dataset.t; viewTeacher(); }; });
       [].forEach.call($app.querySelectorAll('[data-pg]'), function (b) {
         b.onclick = function () { var el = document.getElementById('pg' + b.dataset.pg); el.hidden = !el.hidden; b.textContent = el.hidden ? t('details') : t('hide'); };
@@ -720,10 +739,10 @@
         var csv = '\ufeff' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-        a.download = 'ngts-results.csv'; a.click();
+        a.download = BRAND.id + '-results.csv'; a.click();
       };
     }).catch(function (e) {
-      if (/កូដ|code/i.test(e.message)) { tcode = ''; sessionStorage.removeItem('ngts_tcode'); }
+      if (/កូដ|code/i.test(e.message)) { tcode = ''; sessionStorage.removeItem(BRAND.key + 'tcode'); }
       failed(e, viewTeacher);
     });
   }

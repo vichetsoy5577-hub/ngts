@@ -10,8 +10,8 @@
 var TABS = {
   Exercises:   ['id', 'subject', 'grade', 'title_en', 'title_km', 'minutes', 'active'],
   Questions:   ['exercise_id', 'n', 'type', 'question', 'options', 'answer', 'points'],
-  Submissions: ['time', 'submission_id', 'name', 'grade', 'class', 'exercise_id', 'exercise_title', 'score', 'max', 'status', 'percent', 'student_id', 'track'],
-  Students:    ['student_id', 'username', 'name', 'grade', 'class', 'created', 'salt', 'password_hash', 'track'],
+  Submissions: ['time', 'submission_id', 'name', 'grade', 'class', 'exercise_id', 'exercise_title', 'score', 'max', 'status', 'percent', 'student_id', 'track', 'school'],
+  Students:    ['student_id', 'username', 'name', 'grade', 'class', 'created', 'salt', 'password_hash', 'track', 'school'],
   Answers:     ['submission_id', 'n', 'type', 'question', 'student_answer', 'correct_answer', 'points', 'max_points'],
   Settings:    ['key', 'value']
 };
@@ -23,7 +23,7 @@ function doGet(e) {
   try {
     if (p.action === 'list') return out_(listExercises_());
     if (p.action === 'get') return out_(getExercise_(String(p.id || '')));
-    return out_({ ok: true, school: 'New Generation Tutoring School' });
+    return out_({ ok: true });
   } catch (err) {
     return out_({ ok: false, error: String(err.message || err) });
   }
@@ -110,6 +110,9 @@ function track_(grade, t) {
   t = String(t || '').trim();
   return Number(grade) === 12 && (t === 'sci' || t === 'soc') ? t : '';
 }
+
+/** Which school's link a student uses ('ngts' or 'hope'). Empty means NGTS. */
+function school_(s) { s = String(s || '').trim().toLowerCase(); return /^[a-z]{2,12}$/.test(s) ? s : 'ngts'; }
 
 function clip_(s, n) { return String(s == null ? '' : s).slice(0, n); }
 
@@ -274,6 +277,7 @@ function submit_(b) {
     sub.getRange(row, 1, 1, 12).setValues([[new Date(), id, safe_(name), grade, safe_(className), String(f.ex.id).trim(), safe_(title), '', max, '', '', st ? String(st.student_id) : '']]);
     var tr = st ? track_(st.grade, st.track) : track_(grade, b.track);
     if (tr) sub.getRange(row, col_('Submissions', 'track')).setValue(tr);
+    sub.getRange(row, col_('Submissions', 'school')).setValue(st ? school_(st.school) : school_(b.school));
     sub.getRange(row, 8).setFormula('=SUMIF(Answers!A:A,B' + row + ',Answers!G:G)');
     sub.getRange(row, 10).setFormula('=IF(COUNTIFS(Answers!A:A,B' + row + ',Answers!G:G,"")>0,"Needs teacher","Graded")');
     sub.getRange(row, 11).setFormula('=IF(I' + row + '>0,H' + row + '/I' + row + ',"")').setNumberFormat('0%');
@@ -575,7 +579,7 @@ function studentFromToken_(token) {
 function normUser_(u) { return String(u || '').trim().toLowerCase(); }
 
 function publicStudent_(r) {
-  return { id: String(r.student_id), username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']), track: track_(r.grade, r.track) };
+  return { id: String(r.student_id), username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']), track: track_(r.grade, r.track), school: school_(r.school) };
 }
 
 function signup_(b) {
@@ -598,7 +602,8 @@ function signup_(b) {
     sh.getRange(row, 1, 1, 8).setValues([[id, safe_(user), safe_(name), grade, safe_(clip_(b.className, 30)), new Date(), salt, hashPw_(salt, pw)]]);
     var tr = track_(grade, b.track);
     if (tr) sh.getRange(row, col_('Students', 'track')).setValue(tr);
-    return { token: makeToken_(id), student: { id: id, username: user, name: name, grade: grade, className: clip_(b.className, 30), track: tr } };
+    sh.getRange(row, col_('Students', 'school')).setValue(school_(b.school));
+    return { token: makeToken_(id), student: { id: id, username: user, name: name, grade: grade, className: clip_(b.className, 30), track: tr, school: school_(b.school) } };
   } finally {
     lock.releaseLock();
   }
@@ -684,16 +689,16 @@ function teacherData_() {
     var s = byId[String(a.submission_id)];
     return { submission_id: String(a.submission_id), n: Number(a.n), question: String(a.question), type: normType_(a.type), grid: qopt[String(s.exercise_id).trim() + '|' + Number(a.n)] || '',
              answer: String(a.student_answer), guide: String(a.correct_answer), max: Number(a.max_points) || 1,
-             name: String(s.name), grade: Number(s.grade), className: String(s['class']), track: String(s.track || ''),
+             name: String(s.name), grade: Number(s.grade), className: String(s['class']), track: String(s.track || ''), school: school_(s.school),
              exercise: String(s.exercise_title), time: s.time instanceof Date ? s.time.toISOString() : String(s.time) };
   });
   var recent = subs.slice(-3000).reverse().map(function (s) {
     return { time: s.time instanceof Date ? s.time.toISOString() : String(s.time), id: String(s.submission_id),
-             name: String(s.name), grade: Number(s.grade), className: String(s['class']), track: String(s.track || ''), student_id: String(s.student_id || ''),
+             name: String(s.name), grade: Number(s.grade), className: String(s['class']), track: String(s.track || ''), school: school_(s.school), student_id: String(s.student_id || ''),
              exercise_id: String(s.exercise_id), exercise: String(s.exercise_title),
              score: Number(s.score) || 0, max: Number(s.max) || 0, status: String(s.status) };
   });
-  var students = rows_('Students').map(function (r) { return { id: String(r.student_id), username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']), track: track_(r.grade, r.track) }; });
+  var students = rows_('Students').map(function (r) { return { id: String(r.student_id), username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']), track: track_(r.grade, r.track), school: school_(r.school) }; });
   return { pending: pending, recent: recent, students: students };
 }
 

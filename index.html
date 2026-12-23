@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223c">
+<link rel="stylesheet" href="style.css?v=20261223d">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#home">
-    <img src="assets/logo.png" alt="" width="44" height="44">
+    <img id="brandLogo" src="assets/logo.png" alt="" width="44" height="44">
     <span class="brand-text">
-      <strong>សាលារៀនគួរជំនាន់ថ្មី</strong>
+      <strong id="brandName">សាលារៀនគួរជំនាន់ថ្មី</strong>
     </span>
   </a>
   <button id="langBtn" class="lang" type="button" hidden></button>
@@ -25,14 +25,15 @@
 <div id="banner"></div>
 <main id="app" aria-live="polite"></main>
 <footer class="foot">
-  <span>© សាលារៀនគួរជំនាន់ថ្មី · តាំងពីឆ្នាំ ២០១៧</span>
+  <span id="brandFoot">© សាលារៀនគួរជំនាន់ថ្មី · តាំងពីឆ្នាំ ២០១៧</span>
   <a href="#teacher" id="teacherLink">សម្រាប់គ្រូ</a>
 </footer>
-<script src="config.js?v=20261223c"></script>
+<script>window.NGTS_BRAND = { id: 'ngts', name: 'សាលារៀនគួរជំនាន់ថ្មី', since: 'តាំងពីឆ្នាំ ២០១៧', logo: 'assets/logo.png' };</script>
+<script src="config.js?v=20261223d"></script>
 <script src="demo-data.js"></script>
-<script src="lessons.js?v=20261223c"></script>
-<script src="mathcheck.js?v=20261223c"></script>
-<script src="draw.js?v=20261223c"></script>
-<script src="app.js?v=20261223c"></script>
+<script src="lessons.js?v=20261223d"></script>
+<script src="mathcheck.js?v=20261223d"></script>
+<script src="draw.js?v=20261223d"></script>
+<script src="app.js?v=20261223d"></script>
 </body>
 </html>

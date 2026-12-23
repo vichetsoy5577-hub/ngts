@@ -278,3 +278,10 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .spark i { display: block; width: 10px; border-radius: 3px 3px 0 0; background: #1b96e2; }
 .spark i.no { background: #f59e0b; }
 .prog .list { margin-top: 8px; }
+
+/* a school with no logo file yet shows its first letter */
+.badge-logo { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #1b96e2; color: #fff; font-weight: 700; flex: none; }
+.brand .badge-logo, .brand-logo { width: 44px; height: 44px; font-size: 22px; }
+.hero .badge-logo, .hero-logo { width: 96px; height: 96px; font-size: 46px; }
+.hero .hero-logo { display: block; margin: 0 auto 8px; }
+.hero .badge-logo { display: flex; }
