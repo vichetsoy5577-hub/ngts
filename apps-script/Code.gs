@@ -10,8 +10,8 @@
 var TABS = {
   Exercises:   ['id', 'subject', 'grade', 'title_en', 'title_km', 'minutes', 'active'],
   Questions:   ['exercise_id', 'n', 'type', 'question', 'options', 'answer', 'points'],
-  Submissions: ['time', 'submission_id', 'name', 'grade', 'class', 'exercise_id', 'exercise_title', 'score', 'max', 'status', 'percent', 'student_id'],
-  Students:    ['student_id', 'username', 'name', 'grade', 'class', 'created', 'salt', 'password_hash'],
+  Submissions: ['time', 'submission_id', 'name', 'grade', 'class', 'exercise_id', 'exercise_title', 'score', 'max', 'status', 'percent', 'student_id', 'track'],
+  Students:    ['student_id', 'username', 'name', 'grade', 'class', 'created', 'salt', 'password_hash', 'track'],
   Answers:     ['submission_id', 'n', 'type', 'question', 'student_answer', 'correct_answer', 'points', 'max_points'],
   Settings:    ['key', 'value']
 };
@@ -39,6 +39,7 @@ function doPost(e) {
       case 'signup':        return out_(signup_(body));
       case 'login':         return out_(login_(body));
       case 'me':            return out_(me_(body));
+      case 'set_class':     return out_(setClass_(body));
       case 'teacher_reset': checkTeacher_(body.code); return out_(teacherReset_(body));
       case 'teacher_login': checkTeacher_(body.code); return out_({ ok: true });
       case 'teacher_data':  checkTeacher_(body.code); return out_(teacherData_());
@@ -92,6 +93,22 @@ function splitOpts_(s) {
 function isActive_(x) {
   var v = String(x).trim().toLowerCase();
   return !(v === 'no' || v === 'false' || v === 'n' || v === '0');
+}
+
+/** Column number of a header, adding the header at the end if the tab is missing it. */
+function col_(name, header) {
+  var sh = sheet_(name), last = Math.max(1, sh.getLastColumn());
+  var head = sh.getRange(1, 1, 1, last).getValues()[0].map(function (h) { return String(h).trim(); });
+  var i = head.indexOf(header);
+  if (i >= 0) return i + 1;
+  sh.getRange(1, last + 1).setValue(header).setFontWeight('bold');
+  return last + 1;
+}
+
+/** Grade 12 has two tracks: 'sci' (science) and 'soc' (social science). Other grades have none. */
+function track_(grade, t) {
+  t = String(t || '').trim();
+  return Number(grade) === 12 && (t === 'sci' || t === 'soc') ? t : '';
 }
 
 function clip_(s, n) { return String(s == null ? '' : s).slice(0, n); }
@@ -255,6 +272,8 @@ function submit_(b) {
     sub.getRange(row, 3, 1, 5).setNumberFormat('@');
     sub.getRange(row, 12).setNumberFormat('@');
     sub.getRange(row, 1, 1, 12).setValues([[new Date(), id, safe_(name), grade, safe_(className), String(f.ex.id).trim(), safe_(title), '', max, '', '', st ? String(st.student_id) : '']]);
+    var tr = st ? track_(st.grade, st.track) : track_(grade, b.track);
+    if (tr) sub.getRange(row, col_('Submissions', 'track')).setValue(tr);
     sub.getRange(row, 8).setFormula('=SUMIF(Answers!A:A,B' + row + ',Answers!G:G)');
     sub.getRange(row, 10).setFormula('=IF(COUNTIFS(Answers!A:A,B' + row + ',Answers!G:G,"")>0,"Needs teacher","Graded")');
     sub.getRange(row, 11).setFormula('=IF(I' + row + '>0,H' + row + '/I' + row + ',"")').setNumberFormat('0%');
@@ -556,7 +575,7 @@ function studentFromToken_(token) {
 function normUser_(u) { return String(u || '').trim().toLowerCase(); }
 
 function publicStudent_(r) {
-  return { id: String(r.student_id), username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']) };
+  return { id: String(r.student_id), username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']), track: track_(r.grade, r.track) };
 }
 
 function signup_(b) {
@@ -577,7 +596,9 @@ function signup_(b) {
     sh.getRange(row, 4).setNumberFormat('0');
     sh.getRange(row, 6).setNumberFormat('yyyy-mm-dd hh:mm');
     sh.getRange(row, 1, 1, 8).setValues([[id, safe_(user), safe_(name), grade, safe_(clip_(b.className, 30)), new Date(), salt, hashPw_(salt, pw)]]);
-    return { token: makeToken_(id), student: { id: id, username: user, name: name, grade: grade, className: clip_(b.className, 30) } };
+    var tr = track_(grade, b.track);
+    if (tr) sh.getRange(row, col_('Students', 'track')).setValue(tr);
+    return { token: makeToken_(id), student: { id: id, username: user, name: name, grade: grade, className: clip_(b.className, 30), track: tr } };
   } finally {
     lock.releaseLock();
   }
@@ -605,6 +626,27 @@ function me_(b) {
              pending: String(s.status) === 'Needs teacher' ? 1 : 0, at: s.time instanceof Date ? s.time.getTime() : Date.parse(s.time) || 0 };
   }).reverse().slice(0, 200);
   return { student: publicStudent_(st), history: history };
+}
+
+/** A student changes their own grade, and their track for grade 12. */
+function setClass_(b) {
+  var st = studentFromToken_(b.token);
+  if (!st) throw new Error('សូមចូលគណនីម្តងទៀត');
+  var grade = Number(b.grade);
+  if (!(grade >= 1 && grade <= 12)) throw new Error('ថ្នាក់ត្រូវតែពី ១ ដល់ ១២');
+  var tr = track_(grade, b.track);
+  if (grade === 12 && !tr) throw new Error('សូមជ្រើសថ្នាក់វិទ្យាសាស្ត្រ ឬថ្នាក់សង្គម');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = sheet_('Students');
+    sh.getRange(st._row, 4).setValue(grade);
+    sh.getRange(st._row, col_('Students', 'track')).setValue(tr);
+  } finally {
+    lock.releaseLock();
+  }
+  st.grade = grade; st.track = tr;
+  return { student: publicStudent_(st) };
 }
 
 function teacherReset_(b) {
@@ -642,16 +684,16 @@ function teacherData_() {
     var s = byId[String(a.submission_id)];
     return { submission_id: String(a.submission_id), n: Number(a.n), question: String(a.question), type: normType_(a.type), grid: qopt[String(s.exercise_id).trim() + '|' + Number(a.n)] || '',
              answer: String(a.student_answer), guide: String(a.correct_answer), max: Number(a.max_points) || 1,
-             name: String(s.name), grade: Number(s.grade), className: String(s['class']),
+             name: String(s.name), grade: Number(s.grade), className: String(s['class']), track: String(s.track || ''),
              exercise: String(s.exercise_title), time: s.time instanceof Date ? s.time.toISOString() : String(s.time) };
   });
-  var recent = subs.slice(-500).reverse().map(function (s) {
+  var recent = subs.slice(-3000).reverse().map(function (s) {
     return { time: s.time instanceof Date ? s.time.toISOString() : String(s.time), id: String(s.submission_id),
-             name: String(s.name), grade: Number(s.grade), className: String(s['class']),
+             name: String(s.name), grade: Number(s.grade), className: String(s['class']), track: String(s.track || ''), student_id: String(s.student_id || ''),
              exercise_id: String(s.exercise_id), exercise: String(s.exercise_title),
              score: Number(s.score) || 0, max: Number(s.max) || 0, status: String(s.status) };
   });
-  var students = rows_('Students').map(function (r) { return { username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']) }; });
+  var students = rows_('Students').map(function (r) { return { id: String(r.student_id), username: String(r.username), name: String(r.name), grade: Number(r.grade), className: String(r['class']), track: track_(r.grade, r.track) }; });
   return { pending: pending, recent: recent, students: students };
 }
 

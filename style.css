@@ -262,3 +262,19 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .dg-s.dash { stroke-dasharray: 7 6; }
 .dg-f { stroke: #22313f; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .dg-h { stroke: rgba(27, 150, 226, 0.28); stroke-width: 22; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* letter grades (Cambodian scale) */
+.lg { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; font-weight: 700; font-size: 14px; margin-left: 6px; color: #fff; background: #94a3b8; }
+.lg-A { background: #16a34a; } .lg-B { background: #22c55e; } .lg-C { background: #1b96e2; }
+.lg-D { background: #0ea5e9; } .lg-E { background: #f59e0b; } .lg-F { background: #ef4444; }
+.lgrow { margin-top: 6px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.lgrow .lg { margin-left: 0; width: 34px; height: 34px; font-size: 18px; }
+.card.pick { border: 2px solid #1b96e2; }
+.card.pick .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.card.pick .btn { flex: 1; }
+.prog .pstats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; margin: 6px 0; align-items: center; }
+.prog .tr { font-size: 13px; color: #64748b; } .prog .tr.up { color: #16a34a; } .prog .tr.down { color: #ef4444; }
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin: 6px 0 4px; }
+.spark i { display: block; width: 10px; border-radius: 3px 3px 0 0; background: #1b96e2; }
+.spark i.no { background: #f59e0b; }
+.prog .list { margin-top: 8px; }
