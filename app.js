@@ -1,0 +1,637 @@
+/* New Generation Tutoring School – student exercises */
+(function () {
+  'use strict';
+
+  var API = ((window.NGTS_CONFIG || {}).API_URL || '').trim();
+  var DEMO = !API;
+  var $app = document.getElementById('app');
+
+  /* ---------- text ---------- */
+  var T = {
+    km: {
+      welcome: 'សូមស្វាគមន៍ សិស្សជាទីស្រឡាញ់',
+      welcomeSub: 'យើងរីករាយណាស់ដែលបានជួបអ្នកនៅទីនេះ។ រៀនបន្តិចម្តងៗ ជារៀងរាល់ថ្ងៃ អ្នកនឹងពូកែជាងមុន។ គ្រូនៅជាមួយអ្នកជានិច្ច។',
+      cheers: ['ថ្ងៃនេះជាថ្ងៃល្អសម្រាប់រៀន។ គ្រូជឿជាក់លើអ្នក។', 'ខុសក៏មិនអីដែរ ព្រោះការខុសជួយឱ្យយើងរៀន។', 'រៀនម្តងបន្តិច ប៉ុន្តែរៀនរាល់ថ្ងៃ។ អ្នកធ្វើបាន។', 'ញញឹមសិន ហើយចាប់ផ្តើមទៅ។ យើងរីករាយដែលអ្នកមកវិញ។', 'ការខិតខំរបស់អ្នកថ្ងៃនេះ នឹងក្លាយជាភាពជោគជ័យថ្ងៃស្អែក។'],
+      name: 'ឈ្មោះរបស់អ្នក', grade: 'ថ្នាក់ទី', cls: 'ក្រុម / ម៉ោងរៀន (មិនចាំបាច់)',
+      start: 'ចាប់ផ្តើម', needName: 'សូមសរសេរឈ្មោះ និងជ្រើសថ្នាក់',
+      q: 'សំណួរ', cancel: 'បោះបង់', important: 'សំខាន់', username: 'ឈ្មោះអ្នកប្រើ', password: 'ពាក្យសម្ងាត់', password2: 'វាយពាក្យសម្ងាត់ម្តងទៀត', signup: 'បង្កើតគណនី', userHint: 'ឧទាហរណ៍ dara10 (៣ ដល់ ៣០ តួ គ្មានដកឃ្លា)', pwHint: 'យ៉ាងតិច ៤ តួ', pwMismatch: 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា', needLogin: 'សូមសរសេរឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់', badLogin: 'ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ', userTaken: 'ឈ្មោះអ្នកប្រើនេះមានគេប្រើហើយ', forgot: 'ភ្លេចពាក្យសម្ងាត់? សូមសួរគ្រូរបស់អ្នក។', students: 'សិស្ស', resetPw: 'ប្តូរពាក្យសម្ងាត់', newPw: 'ពាក្យសម្ងាត់ថ្មីរបស់',  mathHint: 'វាយស្វ័យគុណដោយ ^ ឬប៊ូតុងខាងក្រោម៖ x^2 = x²', factorHint: 'សរសេរជាផលគុណ ឧទាហរណ៍ (x + 2)(x − 3)', radHint: 'សរសេរជាទម្រង់សាមញ្ញបំផុត ឧទាហរណ៍ 4√2 ឬ (√6)/2 (គ្មាន √ នៅភាគបែង)', drawHint: 'គូសលើក្រឡា។ គ្រូនឹងពិនិត្យរូបរបស់អ្នក។', plotHint: 'ដៅចំណុច ឬគូសបន្ទាត់ និងរង្វង់លើក្រឡា។ គេពិនិត្យចម្លើយភ្លាមៗ។', eqHint: 'សរសេរសមីការពេញ ឧទាហរណ៍ y = 2x + 3 ឬ (x − 1)² + y² = 4', pointHint: 'សរសេរកូអរដោនេ ឧទាហរណ៍ (3, −2) ឬ (1/2, 5)', chapter: 'ជំពូកទី', lesson: 'មេរៀនទី', readLesson: 'អានមេរៀន', practice: 'លំហាត់', test: 'លំហាត់ជំពូក', goals: 'វត្ថុបំណង', def: 'និយមន័យ', rule: 'ជាទូទៅ', note: 'សម្គាល់', formulas: 'រូបមន្ត', example: 'លំហាត់គំរូ', showSol: 'បង្ហាញដំណោះស្រាយ', hideSol: 'លាក់ដំណោះស្រាយ', nowPractice: 'ឥឡូវធ្វើលំហាត់', moreEx: 'លំហាត់ផ្សេងទៀត', startHere: 'ចាប់ផ្តើមនៅទីនេះ', hello: 'សួស្តី', change: 'ប្តូរ', myGrade: 'ថ្នាក់របស់ខ្ញុំ', allGrades: 'គ្រប់ថ្នាក់',
+      all: 'ទាំងអស់', questions: 'សំណួរ', min: 'នាទី', gradeN: 'ថ្នាក់ទី',
+      noEx: 'មិនទាន់មានលំហាត់សម្រាប់ថ្នាក់នេះទេ។', back: 'ត្រឡប់ក្រោយ',
+      answered: 'បានឆ្លើយ', submit: 'ដាក់ស្នើ', sending: 'កំពុងផ្ញើ…',
+      typeAns: 'វាយចម្លើយរបស់អ្នក', writeAns: 'សរសេរចម្លើយ និងវិធីធ្វើនៅទីនេះ',
+      longHint: 'គ្រូនឹងដាក់ពិន្ទុសំណួរនេះ', pts: 'ពិន្ទុ', pt: 'ពិន្ទុ',
+      confirmEmpty: 'អ្នកមិនទាន់ឆ្លើយ {n} សំណួរទេ។ ដាក់ស្នើឥឡូវ?',
+      confirmSend: 'ដាក់ស្នើចម្លើយរបស់អ្នក?',
+      great: 'ពូកែណាស់!', good: 'ល្អ! បន្តព្យាយាម។', tryMore: 'ព្យាយាមម្តងទៀត អ្នកអាចធ្វើបាន!',
+      waitN: 'គ្រូនឹងដាក់ពិន្ទុ {n} សំណួរទៀត។',
+      correct: 'ត្រូវ', wrong: 'ខុស', waiting: 'រង់ចាំគ្រូ',
+      yourAns: 'ចម្លើយរបស់អ្នក', rightAns: 'ចម្លើយត្រឹមត្រូវ', none: '(មិនបានឆ្លើយ)',
+      again: 'ធ្វើម្តងទៀត', toList: 'លំហាត់ផ្សេងទៀត', myResults: 'លទ្ធផលរបស់ខ្ញុំ',
+      noResults: 'អ្នកមិនទាន់បានធ្វើលំហាត់ទេ។', best: 'ល្អបំផុត',
+      demo: 'កំណែសាកល្បង៖ ចម្លើយមិនទាន់ត្រូវបានរក្សាទុកទេ។',
+      loadErr: 'មិនអាចភ្ជាប់បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។', retry: 'ព្យាយាមម្តងទៀត',
+      teacher: 'សម្រាប់គ្រូ', code: 'លេខកូដគ្រូ', login: 'ចូល', logout: 'ចាកចេញ',
+      toGrade: 'ត្រូវដាក់ពិន្ទុ', allRes: 'លទ្ធផលទាំងអស់', save: 'រក្សាទុក', saved: 'បានរក្សាទុក',
+      guide: 'ចម្លើយគំរូ', nothingToGrade: 'គ្មានចម្លើយត្រូវដាក់ពិន្ទុទេ។', csv: 'ទាញយក CSV',
+      student: 'សិស្ស', exercise: 'លំហាត់', score: 'ពិន្ទុ', when: 'ពេល', status: 'ស្ថានភាព',
+      teacherDemo: 'ទំព័រគ្រូនឹងដំណើរការ នៅពេលភ្ជាប់តារាងពិន្ទុរួច។'
+    },
+    en: {
+      welcome: 'Welcome to student exercises',
+      welcomeSub: 'Do exercises and see your score right away',
+      name: 'Your name', grade: 'Grade', cls: 'Class or study time (optional)',
+      start: 'Start', needName: 'Please type your name and choose your grade',
+      q: 'Question', cancel: 'Cancel', mathHint: 'Type powers with ^ or the buttons below: x^2 = x²', factorHint: 'Write it as a product, like (x + 2)(x − 3)', radHint: 'Simplest form', drawHint: 'Draw on the grid', plotHint: 'Plot on the grid', eqHint: 'Write the whole equation', pointHint: 'Write the point, like (3, −2)', chapter: 'Chapter', lesson: 'Lesson', readLesson: 'Read the lesson', practice: 'Practice', test: 'Chapter test', goals: 'Goals', def: 'Definition', rule: 'In general', note: 'Note', formulas: 'Formulas', example: 'Worked example', showSol: 'Show solution', hideSol: 'Hide solution', nowPractice: 'Now practise', moreEx: 'More exercises', startHere: 'Start here', hello: 'Hello', change: 'Change', myGrade: 'My grade', allGrades: 'All grades',
+      all: 'All', questions: 'questions', min: 'min', gradeN: 'Grade',
+      noEx: 'No exercises for this grade yet.', back: 'Back',
+      answered: 'Answered', submit: 'Submit', sending: 'Sending…',
+      typeAns: 'Type your answer', writeAns: 'Write your answer and working here',
+      longHint: 'Your teacher will grade this one', pts: 'points', pt: 'point',
+      confirmEmpty: 'You haven’t answered {n} question(s). Submit now?',
+      confirmSend: 'Submit your answers?',
+      great: 'Excellent work!', good: 'Good job! Keep going.', tryMore: 'Try again, you can do it!',
+      waitN: 'Your teacher will grade {n} more question(s).',
+      correct: 'Correct', wrong: 'Wrong', waiting: 'Waiting for teacher',
+      yourAns: 'Your answer', rightAns: 'Correct answer', none: '(no answer)',
+      again: 'Try again', toList: 'More exercises', myResults: 'My results',
+      noResults: 'You haven’t done any exercises yet.', best: 'Best',
+      demo: 'Preview: answers are not saved to the Google Sheet yet.',
+      loadErr: 'Couldn’t connect. Check the internet and try again.', retry: 'Try again',
+      teacher: 'For teachers', code: 'Teacher code', login: 'Sign in', logout: 'Sign out',
+      toGrade: 'To grade', allRes: 'All results', save: 'Save', saved: 'Saved',
+      guide: 'Model answer', nothingToGrade: 'Nothing to grade right now.', csv: 'Download CSV',
+      student: 'Student', exercise: 'Exercise', score: 'Score', when: 'When', status: 'Status',
+      teacherDemo: 'The teacher page works once the Google Sheet is connected.'
+    }
+  };
+  var SUBJ = {
+    math: { km: 'គណិតវិទ្យា', en: 'Math', icon: '∑' },
+    khmer: { km: 'ភាសាខ្មែរ', en: 'Khmer', icon: 'ក' },
+    english: { km: 'ភាសាអង់គ្លេស', en: 'English', icon: 'Aa' },
+    physics: { km: 'រូបវិទ្យា', en: 'Physics', icon: '⚛' },
+    chemistry: { km: 'គីមីវិទ្យា', en: 'Chemistry', icon: '⚗' },
+    biology: { km: 'ជីវវិទ្យា', en: 'Biology', icon: '❦' }
+  };
+
+  /* ---------- storage ---------- */
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem('ngts_' + k)); return v == null ? d : v; } catch (e) { return d; } }
+  function store(k, v) { try { localStorage.setItem('ngts_' + k, JSON.stringify(v)); } catch (e) {} }
+
+  var lang = 'km'; // Khmer only
+  var student = load('student', null);
+  var token = load('token', '');
+  if (student && !student.username) student = null; // older sign-in without an account
+  var filter = load('filter', { subject: 'all', mine: true });
+
+  function t(k, n) { var s = (T[lang][k] || T.en[k] || k); return n == null ? s : s.replace('{n}', n); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function split2(s) { var p = String(s || '').split(' || '); return [p[0], '']; }
+  function title(ex) { return [ex.title_km || ex.title_en, '']; }
+  function subjName(s) { return (SUBJ[s] || { km: s, en: s })[lang]; }
+  function kmNum(n) { return lang === 'km' ? String(n).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }) : String(n); }
+
+  /* ---------- grading (demo mode only; keep in step with Code.gs) ---------- */
+  function norm(s) {
+    s = String(s == null ? '' : s).replace(/[០-៩]/g, function (d) { return String('០១២៣៤៥៦៧៨៩'.indexOf(d)); });
+    return s.toLowerCase().replace(/[\u2212\u2013]/g, '-').replace(/\s+/g, '').replace(/[.។]+$/, '');
+  }
+  function num(s) {
+    s = norm(s);
+    var m = s.match(/^(-?\d+(?:[.,]\d+)?)\/(-?\d+(?:[.,]\d+)?)$/);
+    if (m) { var d = parseFloat(m[2].replace(',', '.')); return d ? parseFloat(m[1].replace(',', '.')) / d : NaN; }
+    return /^-?\d+(?:[.,]\d+)?$/.test(s) ? parseFloat(s.replace(',', '.')) : NaN;
+  }
+  function gradeOne(q, given) {
+    if (q.type === 'long' || q.type === 'draw') return { correct: null, shown: q.answer };
+    if (q.type === 'plot') {
+      var pk = String(q.answer).split(/\s\|\s/).map(function (x) { return x.trim(); }).filter(String);
+      return { correct: String(given).trim() !== '' && pk.some(function (a) { return mathPlotEqual_(given, a); }), shown: pk[0] || '' };
+    }
+    if (q.type === 'choice') return { correct: given !== '' && norm(given) === norm(q.answer), shown: q.answer };
+    if (q.type === 'expr' || q.type === 'factor' || q.type === 'rad') {
+      var list = String(q.answer).split(/\s\|\s/).map(function (x) { return x.trim(); }).filter(String);
+      return { correct: String(given).trim() !== '' && list.some(function (a) { return mathEqual_(given, a, q.type === 'factor'); }) && (q.type !== 'rad' || mathRadOk_(given)), shown: list[0] || '' };
+    }
+    if (q.type === 'eq' || q.type === 'point') {
+      var keys = String(q.answer).split(/\s\|\s/).map(function (x) { return x.trim(); }).filter(String);
+      return { correct: String(given).trim() !== '' && keys.some(function (a) { return q.type === 'eq' ? mathEqEqual_(given, a) : mathPointEqual_(given, a); }), shown: keys[0] || '' };
+    }
+    var acc = String(q.answer).split('|').map(function (x) { return x.trim(); }).filter(String);
+    var g = norm(given), gn = num(given);
+    var ok = g !== '' && acc.some(function (a) {
+      var an = num(a);
+      if (!isNaN(an) && !isNaN(gn)) return Math.abs(an - gn) <= Math.max(1e-9, Math.abs(an) * 1e-3);
+      return norm(a) === g;
+    });
+    return { correct: ok, shown: acc[0] || '' };
+  }
+
+  /* ---------- data ---------- */
+  function demoList() {
+    return (window.NGTS_DEMO || []).map(function (e) {
+      return { id: e.id, subject: e.subject, grade: e.grade, title_en: e.title_en, title_km: e.title_km, minutes: e.minutes,
+        count: e.qs.length, max: e.qs.reduce(function (s, q) { return s + (q.points || 1); }, 0) };
+    });
+  }
+  function demoFind(id) { return (window.NGTS_DEMO || []).filter(function (e) { return e.id === id; })[0]; }
+
+  function getJSON(params) {
+    var url = API + (API.indexOf('?') < 0 ? '?' : '&') + params;
+    return fetch(url, { redirect: 'follow' }).then(function (r) { return r.json(); }).then(check);
+  }
+  function post(body) {
+    return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(check);
+  }
+  function check(d) { if (!d || d.ok === false) throw new Error((d && d.error) || 'Error'); return d; }
+
+  var cache = {};
+  var api = {
+    list: function () {
+      if (DEMO) return Promise.resolve({ exercises: demoList() });
+      if (cache.list) return Promise.resolve(cache.list);
+      return getJSON('action=list').then(function (d) { cache.list = d; return d; });
+    },
+    get: function (id) {
+      if (DEMO) {
+        var e = demoFind(id);
+        if (!e) return Promise.reject(new Error('Exercise not found'));
+        return Promise.resolve({ exercise: e, questions: e.qs.map(function (q) {
+          return { n: q.n, type: q.type, question: q.question, options: q.options, points: q.points || 1 };
+        }) });
+      }
+      return getJSON('action=get&id=' + encodeURIComponent(id));
+    },
+    login: function (u, pw) {
+      if (!DEMO) return post({ action: 'login', username: u, password: pw });
+      var acc = load('demo_accounts', {})[u.toLowerCase()];
+      return acc && acc.pw === pw ? Promise.resolve({ token: 'demo.' + acc.student.id, student: acc.student }) : Promise.reject(new Error(t('badLogin')));
+    },
+    signup: function (b) {
+      if (!DEMO) return post(Object.assign({ action: 'signup' }, b));
+      var accs = load('demo_accounts', {}), u = b.username.toLowerCase();
+      if (accs[u]) return Promise.reject(new Error(t('userTaken')));
+      var st = { id: 'S' + Date.now(), username: u, name: b.name, grade: b.grade, className: b.className };
+      accs[u] = { pw: b.password, student: st }; store('demo_accounts', accs);
+      return Promise.resolve({ token: 'demo.' + st.id, student: st });
+    },
+    me: function () {
+      if (DEMO) return Promise.resolve({ student: student, history: history() });
+      return post({ action: 'me', token: token });
+    },
+    submit: function (b) {
+      if (!DEMO) return post(Object.assign({ action: 'submit' }, b));
+      var e = demoFind(b.exerciseId), score = 0, max = 0, pending = 0;
+      var results = e.qs.map(function (q) {
+        var pts = q.points || 1, r = gradeOne(q, b.answers[q.n] || '');
+        max += pts;
+        if (r.correct === null) pending++; else if (r.correct) score += pts;
+        return { n: q.n, correct: r.correct, points: r.correct === null ? null : (r.correct ? pts : 0), max: pts, answer: r.correct === null ? null : r.shown };
+      });
+      return new Promise(function (res) { setTimeout(function () { res({ score: score, max: max, pending: pending, results: results }); }, 400); });
+    }
+  };
+
+  /* ---------- helpers ---------- */
+  function render(html) { $app.innerHTML = html; window.scrollTo(0, 0); }
+  function loading() { $app.innerHTML = '<div class="spinner" role="status"></div>'; }
+  function failed(err, again) {
+    render('<div class="card center"><p>' + esc(t('loadErr')) + '</p><p class="muted" style="font-size:13px">' + esc(err && err.message) +
+      '</p><button class="btn" id="retry">' + esc(t('retry')) + '</button></div>');
+    document.getElementById('retry').onclick = again;
+  }
+  function ask(msg, okOnly) {
+    return new Promise(function (done) {
+      var m = document.createElement('div');
+      m.className = 'modal';
+      m.innerHTML = '<div class="box" role="dialog" aria-modal="true"><p>' + esc(msg) + '</p><div class="row">' +
+        (okOnly ? '' : '<button class="btn ghost" data-a="0">' + esc(t('cancel')) + '</button>') +
+        '<button class="btn" data-a="1">' + esc(okOnly ? 'យល់ព្រម' : t('submit')) + '</button></div></div>';
+      document.body.appendChild(m);
+      m.onclick = function (e) {
+        var a = e.target.getAttribute('data-a');
+        if (a === null && e.target !== m) return;
+        m.remove(); done(a === '1');
+      };
+      m.querySelector('[data-a="1"]').focus();
+    });
+  }
+  function hk() { return 'history_' + (student && student.username ? student.username : ''); }
+  function history() { return load(hk(), []); }
+  function bestFor(id) {
+    var b = null;
+    history().forEach(function (h) { if (h.id === id && h.max && (b === null || h.score / h.max > b.score / b.max)) b = h; });
+    return b;
+  }
+
+  function setBanner() {
+    document.getElementById('banner').innerHTML = DEMO ? '<div class="banner">' + esc(t('demo')) + '</div>' : '';
+    document.getElementById('teacherLink').textContent = t('teacher');
+    document.documentElement.lang = lang;
+  }
+
+  /* ---------- views ---------- */
+  var authTab = 'login';
+  function viewWelcome() {
+    var opts = '';
+    for (var g = 1; g <= 12; g++) opts += '<option value="' + g + '">' + esc(t('gradeN')) + ' ' + kmNum(g) + '</option>';
+    var loginForm = '<form class="card" id="loginF" autocomplete="on">' +
+      '<label class="field"><span>' + esc(t('username')) + '</span><input type="text" id="lu" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false"></label>' +
+      '<label class="field"><span>' + esc(t('password')) + '</span><input type="password" id="lp" maxlength="64" autocomplete="current-password"></label>' +
+      '<p class="err" id="werr"></p><button class="btn block" type="submit">' + esc(t('login')) + '</button>' +
+      '<p class="muted center" style="font-size:14px;margin:12px 0 0">' + esc(t('forgot')) + '</p></form>';
+    var signupForm = '<form class="card" id="signF" autocomplete="on">' +
+      '<label class="field"><span>' + esc(t('name')) + '</span><input type="text" id="sn" maxlength="60" autocomplete="name"></label>' +
+      '<label class="field"><span>' + esc(t('grade')) + '</span><select id="sg"><option value=""></option>' + opts + '</select></label>' +
+      '<label class="field"><span>' + esc(t('cls')) + '</span><input type="text" id="sc" maxlength="30"></label>' +
+      '<label class="field"><span>' + esc(t('username')) + '</span><input type="text" id="su" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false"><small class="muted">' + esc(t('userHint')) + '</small></label>' +
+      '<label class="field"><span>' + esc(t('password')) + '</span><input type="password" id="sp" maxlength="64" autocomplete="new-password"><small class="muted">' + esc(t('pwHint')) + '</small></label>' +
+      '<label class="field"><span>' + esc(t('password2')) + '</span><input type="password" id="sp2" maxlength="64" autocomplete="new-password"></label>' +
+      '<p class="err" id="werr"></p><button class="btn block" type="submit">' + esc(t('signup')) + '</button></form>';
+    render('<div class="card hero"><img src="assets/logo.png" alt=""><h1>' + esc(t('welcome')) + '</h1><p class="sub">' + esc(t('welcomeSub')) + '</p></div>' +
+      '<div class="tabs"><button data-a="login" class="' + (authTab === 'login' ? 'on' : '') + '">' + esc(t('login')) + '</button><button data-a="signup" class="' + (authTab === 'signup' ? 'on' : '') + '">' + esc(t('signup')) + '</button></div>' +
+      (authTab === 'login' ? loginForm : signupForm));
+    [].forEach.call($app.querySelectorAll('[data-a]'), function (b) { b.onclick = function () { authTab = b.dataset.a; viewWelcome(); }; });
+    function done(res) {
+      student = res.student; token = res.token;
+      store('student', student); store('token', token);
+      filter.mine = true; store('filter', filter);
+      location.hash = '#home'; route();
+    }
+    function fail(btn, err) { btn.disabled = false; document.getElementById('werr').textContent = err.message || t('loadErr'); }
+    var lf = document.getElementById('loginF'), sf = document.getElementById('signF');
+    if (lf) lf.onsubmit = function (e) {
+      e.preventDefault();
+      var u = document.getElementById('lu').value.trim(), pw = document.getElementById('lp').value, btn = lf.querySelector('button');
+      if (!u || !pw) { document.getElementById('werr').textContent = t('needLogin'); return; }
+      btn.disabled = true;
+      api.login(u, pw).then(done).catch(function (err) { fail(btn, err); });
+    };
+    if (sf) sf.onsubmit = function (e) {
+      e.preventDefault();
+      var v = function (id) { return document.getElementById(id).value; }, btn = sf.querySelector('button');
+      var b = { name: v('sn').trim(), grade: Number(v('sg')), className: v('sc').trim(), username: v('su').trim(), password: v('sp') };
+      var err = !b.name || !b.grade ? t('needName') : !/^\S{3,30}$/.test(b.username) ? t('userHint') : b.password.length < 4 ? t('pwHint') : b.password !== v('sp2') ? t('pwMismatch') : '';
+      if (err) { document.getElementById('werr').textContent = err; return; }
+      btn.disabled = true;
+      api.signup(b).then(done).catch(function (er) { fail(btn, er); });
+    };
+  }
+
+  function logout() {
+    student = null; token = ''; store('student', null); store('token', '');
+    authTab = 'login'; location.hash = '#home'; route();
+  }
+
+  function viewHome() {
+    if (!student) return viewWelcome();
+    loading();
+    var meP = api.me().then(function (m) {
+      if (m.student) { student = m.student; store('student', student); }
+      if (m.history) store(hk(), m.history);
+    }).catch(function (e) { if (/គណនី/.test(e.message)) { logout(); throw e; } });
+    Promise.all([api.list(), meP]).then(function (all2) { return all2[0]; }).then(function (d) {
+      var all = d.exercises || [];
+      var subjects = [];
+      all.forEach(function (e) { if (subjects.indexOf(e.subject) < 0) subjects.push(e.subject); });
+      (window.NGTS_CHAPTERS || []).forEach(function (c) { if (subjects.indexOf(c.subject) < 0) subjects.push(c.subject); });
+      if (filter.subject !== 'all' && subjects.indexOf(filter.subject) < 0) filter.subject = 'all';
+      var shown = all.filter(function (e) {
+        return (!filter.mine || e.grade === student.grade) && (filter.subject === 'all' || e.subject === filter.subject);
+      }).sort(function (a, b) { return a.grade - b.grade; });
+
+      var chips = '<button class="chip' + (filter.subject === 'all' ? ' on' : '') + '" data-s="all">' + esc(t('all')) + '</button>' +
+        subjects.map(function (s) { return '<button class="chip' + (filter.subject === s ? ' on' : '') + '" data-s="' + esc(s) + '">' + esc(subjName(s)) + '</button>'; }).join('');
+      var byId = {}; all.forEach(function (e) { byId[e.id] = e; });
+      var inChapter = {};
+      var chapters = (window.NGTS_CHAPTERS || []).filter(function (c) {
+        return (!filter.mine || c.grade === student.grade) && (filter.subject === 'all' || c.subject === filter.subject);
+      });
+      (window.NGTS_CHAPTERS || []).forEach(function (c) {
+        c.lessons.forEach(function (l) { (l.practice || []).forEach(function (id) { inChapter[id] = 1; }); });
+        (c.tests || []).forEach(function (id) { inChapter[id] = 1; });
+      });
+      function exRow(id, kind) {
+        var e = byId[id]; if (!e) return '';
+        var tt = title(e), b = bestFor(id);
+        var badge = b ? '<span class="badge' + (b.pending ? '' : (b.score / b.max >= 0.8 ? ' good' : '')) + '">' + kmNum(b.score) + '/' + kmNum(b.max) + '</span>' : '';
+        return '<a class="step" href="#ex-' + encodeURIComponent(id) + '"><span class="dot ' + kind + '">' + (kind === 'test' ? '★' : '✎') + '</span><span class="body"><div class="t">' + esc(tt[0]) + '</div>' +
+          '<div class="meta">' + kmNum(e.count) + ' ' + esc(t('questions')) + (e.minutes ? ' · ' + kmNum(e.minutes) + ' ' + esc(t('min')) : '') + '</div></span>' + badge + '</a>';
+      }
+      var chapterHtml = chapters.map(function (c) {
+        var tt = title(c);
+        var rows = c.lessons.map(function (l) {
+          var lt = title(l);
+          return '<a class="step" href="#lesson-' + encodeURIComponent(l.id) + '"><span class="dot lesson">' + kmNum(l.n) + '</span><span class="body"><div class="t">' + esc(t('lesson')) + ' ' + kmNum(l.n) + ' · ' + esc(lt[0]) + '</div>' +
+            '<div class="meta">' + esc(t('readLesson')) + '</div></span></a>' + (l.practice || []).map(function (id) { return exRow(id, 'prac'); }).join('');
+        }).join('') + (c.tests || []).map(function (id) { return exRow(id, 'test'); }).join('');
+        return '<section class="card chap"><div class="chaphead"><span class="ico s-' + esc(c.subject) + '">' + esc((SUBJ[c.subject] || { icon: '✎' }).icon) + '</span><div><div class="muted" style="font-size:13px">' +
+          esc(subjName(c.subject)) + ' · ' + esc(t('gradeN')) + ' ' + kmNum(c.grade) + '</div><h2>' + esc(c.label || (t('chapter') + ' ' + kmNum(c.n))) + ' · ' + esc(tt[0]) + '</h2>' +
+          (tt[1] ? '<div class="t2">' + esc(tt[1]) + '</div>' : '') + '</div></div><div class="steps">' + rows + '</div></section>';
+      }).join('');
+      shown = shown.filter(function (e) { return !inChapter[e.id]; });
+      var cards = shown.map(function (e) {
+        var tt = title(e), b = bestFor(e.id), s = SUBJ[e.subject] || { icon: '✎' };
+        var badge = b ? '<span class="badge' + (b.pending ? '' : (b.score / b.max >= 0.8 ? ' good' : '')) + '">' + kmNum(b.score) + '/' + kmNum(b.max) + '</span>' : '';
+        return '<a class="ex" href="#ex-' + encodeURIComponent(e.id) + '"><span class="ico s-' + esc(e.subject) + '">' + esc(s.icon) + '</span>' +
+          '<span class="body"><div class="t">' + esc(tt[0]) + '</div>' + (tt[1] ? '<div class="t2">' + esc(tt[1]) + '</div>' : '') +
+          '<div class="meta">' + esc(subjName(e.subject)) + ' · ' + esc(t('gradeN')) + ' ' + kmNum(e.grade) + ' · ' + kmNum(e.count) + ' ' + esc(t('questions')) +
+          (e.minutes ? ' · ' + kmNum(e.minutes) + ' ' + esc(t('min')) : '') + '</div></span>' + badge + '</a>';
+      }).join('');
+
+      var ch = T.km.cheers, cheer = ch[new Date().getDate() % ch.length];
+      render('<div class="hello"><div><h1>' + esc(t('hello')) + ' ' + esc(student.name) + '</h1><div class="cheer">' + esc(cheer) + '</div><div class="who">' + esc(t('gradeN')) + ' ' + kmNum(student.grade) +
+        (student.className ? ' · ' + esc(student.className) : '') + ' · <button class="linkbtn" id="chg">' + esc(t('logout')) + '</button></div></div>' +
+        '<a class="btn ghost" href="#results">' + esc(t('myResults')) + '</a></div>' +
+        '<div class="tabs"><button data-m="1" class="' + (filter.mine ? 'on' : '') + '">' + esc(t('myGrade')) + '</button><button data-m="0" class="' + (filter.mine ? '' : 'on') + '">' + esc(t('allGrades')) + '</button></div>' +
+        (subjects.length > 1 ? '<div class="chips">' + chips + '</div>' : '') +
+        chapterHtml + (cards ? (chapterHtml ? '<h2 style="margin-top:18px">' + esc(t('moreEx')) + '</h2>' : '') + '<div class="exlist">' + cards + '</div>' : (chapterHtml ? '' : '<div class="empty card">' + esc(t('noEx')) + '</div>')));
+
+      document.getElementById('chg').onclick = logout;
+      [].forEach.call($app.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { filter.subject = b.dataset.s; store('filter', filter); viewHome(); }; });
+      [].forEach.call($app.querySelectorAll('[data-m]'), function (b) { b.onclick = function () { filter.mine = b.dataset.m === '1'; store('filter', filter); viewHome(); }; });
+    }).catch(function (e) { failed(e, viewHome); });
+  }
+
+  function viewExercise(id) {
+    if (!student) return viewWelcome();
+    loading();
+    api.get(id).then(function (d) {
+      var ex = d.exercise, qs = d.questions || [];
+      var draftKey = 'draft_' + id, answers = load(draftKey, {});
+      var tt = title(ex);
+
+      var body = qs.map(function (q, i) {
+        var tx = split2(q.question), inner;
+        if (q.type === 'choice') {
+          inner = '<div class="opts">' + q.options.map(function (o, j) {
+            return '<button type="button" class="opt' + (answers[q.n] === o ? ' on' : '') + '" data-n="' + q.n + '" data-v="' + esc(o) + '"><span class="l">' +
+              String.fromCharCode(65 + j) + '</span><span>' + esc(o) + '</span></button>';
+          }).join('') + '</div>';
+        } else if (q.type === 'draw' || q.type === 'plot') {
+          inner = NGTS_DRAW.editorHtml(q.n, q.type) + '<div class="hint">' + esc(t(q.type === 'plot' ? 'plotHint' : 'drawHint')) + '</div>';
+        } else if (q.type === 'long') {
+          inner = '<textarea data-n="' + q.n + '" placeholder="' + esc(t('writeAns')) + '">' + esc(answers[q.n] || '') + '</textarea><div class="hint">' + esc(t('longHint')) + '</div>';
+        } else if (q.type === 'expr' || q.type === 'factor' || q.type === 'eq' || q.type === 'point' || q.type === 'rad') {
+          var kl = q.type === 'eq' ? ['x', 'y', '=', '²', '√', '(', ')', '/', '−'] : q.type === 'point' ? ['(', ',', ')', '√', '/', '−'] : ['²', '³', '^', '√', '(', ')', '/', '−'];
+          var hk = { factor: 'factorHint', eq: 'eqHint', point: 'pointHint', rad: 'radHint' }[q.type] || 'mathHint';
+          inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+            '<div class="keys">' + kl.map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + k + '</button>'; }).join('') + '</div>' +
+            '<div class="hint">' + esc(t(hk)) + '</div>';
+        } else {
+          inner = '<input type="text" data-n="' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+        }
+        return '<div class="card q" id="q' + q.n + '"><div class="qnum"><span>' + esc(t('q')) + ' ' + kmNum(i + 1) + '/' + kmNum(qs.length) + '</span><span>' +
+          kmNum(q.points) + ' ' + esc(q.points === 1 ? t('pt') : t('pts')) + '</span></div><p class="qtext">' + esc(tx[0]) + '</p>' +
+          (tx[1] ? '<p class="qtext2">' + esc(tx[1]) + '</p>' : '') + inner + '</div>';
+      }).join('');
+
+      render('<div class="exhead"><a class="back" href="#home">‹ ' + esc(t('back')) + '</a><h1>' + esc(tt[0]) + '</h1>' +
+        '<div class="sub" style="margin:0">' + esc(subjName(ex.subject)) + ' · ' + esc(t('gradeN')) + ' ' + kmNum(ex.grade) + (tt[1] ? ' · ' + esc(tt[1]) : '') + '</div>' +
+        '<div class="progress"><i id="bar"></i></div></div>' + body +
+        '<div class="submitbar"><div class="in"><span class="count" id="cnt"></span><button class="btn" id="send">' + esc(t('submit')) + '</button></div></div>');
+
+      function count() { return qs.filter(function (q) { return String(answers[q.n] || '').trim() !== ''; }).length; }
+      function update() {
+        var c = count();
+        document.getElementById('bar').style.width = (qs.length ? c / qs.length * 100 : 0) + '%';
+        document.getElementById('cnt').textContent = t('answered') + ' ' + kmNum(c) + '/' + kmNum(qs.length);
+        store(draftKey, answers);
+      }
+      [].forEach.call($app.querySelectorAll('.opt'), function (b) {
+        b.onclick = function () {
+          var n = b.dataset.n;
+          answers[n] = b.dataset.v;
+          [].forEach.call($app.querySelectorAll('.opt[data-n="' + n + '"]'), function (o) { o.classList.toggle('on', o === b); });
+          update();
+        };
+      });
+      [].forEach.call($app.querySelectorAll('input[data-n], textarea[data-n]'), function (el) {
+        el.oninput = function () { answers[el.dataset.n] = el.value; update(); };
+      });
+      [].forEach.call($app.querySelectorAll('.key'), function (b) {
+        b.onmousedown = function (e) { e.preventDefault(); };
+        b.onclick = function () {
+          var el = document.getElementById('in' + b.dataset.for), k = b.dataset.k === '−' ? '-' : b.dataset.k;
+          var a = el.selectionStart == null ? el.value.length : el.selectionStart, z = el.selectionEnd == null ? a : el.selectionEnd;
+          el.value = el.value.slice(0, a) + k + el.value.slice(z);
+          el.focus(); try { el.setSelectionRange(a + k.length, a + k.length); } catch (e) {}
+          answers[el.dataset.n] = el.value; update();
+        };
+      });
+      qs.forEach(function (q) {
+        if (q.type === 'draw' || q.type === 'plot') NGTS_DRAW.bind(q.n, answers[q.n] || '', q.options, function (v) { answers[q.n] = v; update(); });
+      });
+      update();
+
+      document.getElementById('send').onclick = function () {
+        var missing = qs.length - count();
+        var btn = this;
+        ask(missing ? t('confirmEmpty', kmNum(missing)) : t('confirmSend')).then(function (yes) {
+        if (!yes) return;
+        btn.disabled = true; btn.textContent = t('sending');
+        api.submit({ token: token, name: student.name, grade: student.grade, className: student.className || '', exerciseId: id, answers: answers })
+          .then(function (res) {
+            var h = history();
+            h.unshift({ id: id, title_en: ex.title_en, title_km: ex.title_km, score: res.score, max: res.max, pending: res.pending, at: Date.now() });
+            store(hk(), h.slice(0, 100));
+            store(draftKey, {});
+            viewResult(ex, qs, answers, res);
+          })
+          .catch(function (e) { btn.disabled = false; btn.textContent = t('submit'); ask(t('loadErr') + ' (' + e.message + ')', true); });
+        });
+      };
+    }).catch(function (e) { failed(e, function () { viewExercise(id); }); });
+  }
+
+  function viewResult(ex, qs, answers, res) {
+    var auto = res.max - res.results.filter(function (r) { return r.correct === null; }).reduce(function (s, r) { return s + r.max; }, 0);
+    var pct = auto ? Math.round(res.score / auto * 100) : 0;
+    var msg = pct >= 80 ? t('great') : pct >= 50 ? t('good') : t('tryMore');
+    var byN = {}; res.results.forEach(function (r) { byN[r.n] = r; });
+    var tt = title(ex);
+
+    var rev = qs.map(function (q, i) {
+      var r = byN[q.n] || {}, tx = split2(q.question), cls, tag;
+      if (r.correct === null) { cls = 'wait'; tag = t('waiting'); }
+      else if (r.correct) { cls = 'good'; tag = t('correct'); }
+      else { cls = 'bad'; tag = t('wrong'); }
+      var given = String(answers[q.n] || '').trim();
+      return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span class="tag ' + cls + '">' + esc(tag) + '</span></div>' +
+        '<p class="qtext" style="font-size:15px">' + esc(tx[0]) + '</p>' +
+        (q.type === 'draw' || q.type === 'plot' ? '<p class="ans">' + esc(t('yourAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, q.options) : ' <b>' + esc(t('none')) + '</b></p>') :
+        '<p class="ans">' + esc(t('yourAns')) + ': <b>' + (given ? esc(given) : esc(t('none'))) + '</b></p>') +
+        (r.correct === false && r.answer ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + esc(r.answer) + '</b></p>' : '') + '</div>';
+    }).join('');
+
+    render('<div class="card score"><div class="ring" style="--p:' + pct + '"><div>' + kmNum(pct) + '%</div></div>' +
+      '<div class="pts">' + kmNum(res.score) + ' / ' + kmNum(auto) + ' ' + esc(t('pts')) + '</div><div class="msg">' + esc(msg) + '</div>' +
+      (res.pending ? '<div class="pending">' + esc(t('waitN', kmNum(res.pending))) + '</div>' : '') +
+      '<p class="muted" style="margin:10px 0 0;font-size:14px">' + esc(tt[0]) + '</p></div>' + rev +
+      '<div class="row"><a class="btn ghost" href="#ex-' + encodeURIComponent(ex.id) + '" id="again">' + esc(t('again')) + '</a><a class="btn" href="#home">' + esc(t('toList')) + '</a></div>');
+    document.getElementById('again').onclick = function (e) { e.preventDefault(); viewExercise(ex.id); };
+  }
+
+  function findLesson(id) {
+    var found = null;
+    (window.NGTS_CHAPTERS || []).forEach(function (c) { c.lessons.forEach(function (l) { if (l.id === id) found = { c: c, l: l }; }); });
+    return found;
+  }
+  function two(s, cls) {
+    var x = split2(s);
+    return esc(x[0]) + (x[1] ? '<span class="l2' + (cls ? ' ' + cls : '') + '">' + esc(x[1]) + '</span>' : '');
+  }
+  function block(b, k) {
+    if (b.p) return '<p class="lp">' + two(b.p) + '</p>';
+    if (b.def) return '<div class="box def"><div class="bl">' + esc(t('def')) + '</div><p>' + two(b.def) + '</p></div>';
+    if (b.rule) return '<div class="box rule"><div class="bl">' + esc(t('rule')) + '</div><p>' + two(b.rule) + '</p></div>';
+    if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
+    if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + esc(f) + '</div>'; }).join('') + '</div>';
+    if (b.ex) return '<div class="box ex"><div class="bl">' + esc(t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +
+      '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' +
+      b.sol.map(function (line) { return '<div class="fx">' + two(line) + '</div>'; }).join('') + '</div></div>';
+    return '';
+  }
+  function viewLesson(id) {
+    var f = findLesson(id);
+    if (!f) { location.hash = '#home'; return; }
+    var c = f.c, l = f.l, ct = title(c), lt = title(l), k = 0;
+    var body = l.sections.map(function (sec) {
+      return '<section class="card lesson' + (sec.important ? ' imp' : '') + '"><h2>' + (sec.important ? '<span class="impb">' + esc(t('important')) + '</span>' : '') + two(sec.h) + '</h2>' + sec.blocks.map(function (b) { return block(b, k++); }).join('') + '</section>';
+    }).join('');
+    render('<a class="back" href="#home">‹ ' + esc(t('back')) + '</a><div class="lessonhead"><div class="muted" style="font-size:13px">' + esc(c.label || (t('chapter') + ' ' + kmNum(c.n))) + ' · ' + esc(ct[0]) + '</div>' +
+      '<h1>' + esc(l.label || (t('lesson') + ' ' + kmNum(l.n))) + ' · ' + esc(lt[0]) + '</h1>' + (lt[1] ? '<div class="t2">' + esc(lt[1]) + '</div>' : '') + '</div>' +
+      '<div class="card"><h2>' + esc(t('goals')) + '</h2><ol class="goals">' + l.goals.map(function (g) { return '<li>' + two(g) + '</li>'; }).join('') + '</ol></div>' +
+      body + '<div class="card center"><h2>' + esc(t('nowPractice')) + '</h2><div class="exlist" id="prac"><div class="spinner"></div></div></div>');
+    [].forEach.call($app.querySelectorAll('[data-sol]'), function (b) {
+      b.onclick = function () {
+        var box = document.getElementById('sol' + b.dataset.sol);
+        box.hidden = !box.hidden; b.textContent = box.hidden ? t('showSol') : t('hideSol');
+      };
+    });
+    api.list().then(function (d) {
+      var byId = {}; (d.exercises || []).forEach(function (e) { byId[e.id] = e; });
+      var el = document.getElementById('prac'); if (!el) return;
+      el.innerHTML = (l.practice || []).filter(function (pid) { return byId[pid]; }).map(function (pid) {
+        var e = byId[pid], tt = title(e);
+        return '<a class="btn block" href="#ex-' + encodeURIComponent(pid) + '">' + esc(tt[0]) + '</a>';
+      }).join('') || '<p class="muted">' + esc(t('noEx')) + '</p>';
+    }).catch(function () {});
+  }
+
+  function viewResults() {
+    var h = history();
+    var items = h.map(function (r) {
+      var d = new Date(r.at);
+      return '<a class="item" style="text-decoration:none;color:inherit" href="#ex-' + encodeURIComponent(r.id) + '"><div><div class="t">' + esc(lang === 'km' ? (r.title_km || r.title_en) : (r.title_en || r.title_km)) + '</div>' +
+        '<div class="m">' + esc(d.toLocaleDateString(lang === 'km' ? 'km-KH' : 'en-GB')) + ' ' + esc(d.toLocaleTimeString(lang === 'km' ? 'km-KH' : 'en-GB', { hour: '2-digit', minute: '2-digit' })) +
+        (r.pending ? ' · ' + esc(t('waiting')) : '') + '</div></div><span class="badge">' + kmNum(r.score) + '/' + kmNum(r.max) + '</span></a>';
+    }).join('');
+    render('<a class="back" href="#home">‹ ' + esc(t('back')) + '</a><h1>' + esc(t('myResults')) + '</h1>' +
+      (items ? '<div class="list">' + items + '</div>' : '<div class="card empty">' + esc(t('noResults')) + '</div>'));
+  }
+
+  /* ---------- teacher ---------- */
+  var tcode = sessionStorage.getItem('ngts_tcode') || '';
+  var tTab = 'grade';
+
+  function viewTeacher() {
+    if (DEMO) return render('<a class="back" href="#home">‹ ' + esc(t('back')) + '</a><div class="card"><h1>' + esc(t('teacher')) + '</h1><p>' + esc(t('teacherDemo')) + '</p></div>');
+    if (!tcode) {
+      render('<a class="back" href="#home">‹ ' + esc(t('back')) + '</a><form class="card" id="tl"><h1>' + esc(t('teacher')) + '</h1>' +
+        '<label class="field"><span>' + esc(t('code')) + '</span><input type="password" id="tc" inputmode="numeric" autocomplete="off"></label>' +
+        '<p class="err" id="terr"></p><button class="btn block">' + esc(t('login')) + '</button></form>');
+      document.getElementById('tl').onsubmit = function (e) {
+        e.preventDefault();
+        var c = document.getElementById('tc').value.trim();
+        post({ action: 'teacher_login', code: c }).then(function () {
+          tcode = c; sessionStorage.setItem('ngts_tcode', c); viewTeacher();
+        }).catch(function (err) { document.getElementById('terr').textContent = err.message; });
+      };
+      return;
+    }
+    loading();
+    post({ action: 'teacher_data', code: tcode }).then(function (d) {
+      var tabs = '<div class="tabs"><button data-t="grade" class="' + (tTab === 'grade' ? 'on' : '') + '">' + esc(t('toGrade')) + ' (' + d.pending.length + ')</button>' +
+        '<button data-t="all" class="' + (tTab === 'all' ? 'on' : '') + '">' + esc(t('allRes')) + '</button>' +
+        '<button data-t="stu" class="' + (tTab === 'stu' ? 'on' : '') + '">' + esc(t('students')) + ' (' + (d.students || []).length + ')</button></div>';
+      var body;
+      if (tTab === 'grade') {
+        body = d.pending.length ? d.pending.map(function (p, i) {
+          var tx = split2(p.question);
+          return '<div class="card"><div class="qnum"><span>' + esc(p.name) + ' · ' + esc(t('gradeN')) + ' ' + p.grade + (p.className ? ' · ' + esc(p.className) : '') + '</span><span>' + esc(p.exercise) + '</span></div>' +
+            '<p class="qtext" style="font-size:15px">' + esc(tx[0]) + '</p>' + (p.type === 'draw' && p.answer ? NGTS_DRAW.picture(p.answer, p.grid) : '<div class="answerbox">' + esc(p.answer || t('none')) + '</div>') +
+            (p.guide ? '<p class="ans muted">' + esc(t('guide')) + ': ' + esc(p.guide) + '</p>' : '') +
+            '<div class="gradebox"><input type="text" inputmode="decimal" id="g' + i + '" placeholder="0–' + p.max + '"><span class="muted">/ ' + p.max + '</span>' +
+            '<button class="btn" data-g="' + i + '">' + esc(t('save')) + '</button></div></div>';
+        }).join('') : '<div class="card empty">' + esc(t('nothingToGrade')) + '</div>';
+      } else if (tTab === 'stu') {
+        body = '<div class="list">' + (d.students || []).map(function (st, i) {
+          return '<div class="item"><div><div class="t">' + esc(st.name) + '</div><div class="m">' + esc(st.username) + ' · ' + esc(t('gradeN')) + ' ' + kmNum(st.grade) + (st.className ? ' · ' + esc(st.className) : '') + '</div></div>' +
+            '<button class="btn ghost" data-reset="' + i + '">' + esc(t('resetPw')) + '</button></div>';
+        }).join('') + '</div>';
+      } else {
+        body = '<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="csv">' + esc(t('csv')) + '</button></div>' +
+          '<div class="card tbl-wrap" style="padding:0"><table><thead><tr><th>' + esc(t('when')) + '</th><th>' + esc(t('student')) + '</th><th>' + esc(t('gradeN')) + '</th><th>' +
+          esc(t('exercise')) + '</th><th>' + esc(t('score')) + '</th><th>' + esc(t('status')) + '</th></tr></thead><tbody>' +
+          d.recent.map(function (r) {
+            return '<tr><td>' + esc(new Date(r.time).toLocaleString('km-KH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</td><td>' + esc(r.name) + '</td><td>' +
+              esc(r.grade) + (r.className ? ' ' + esc(r.className) : '') + '</td><td>' + esc(r.exercise) + '</td><td>' + esc(r.score) + '/' + esc(r.max) + '</td><td>' + esc(r.status) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+      render('<div class="hello"><h1>' + esc(t('teacher')) + '</h1><button class="linkbtn" id="tout">' + esc(t('logout')) + '</button></div>' + tabs + body);
+      document.getElementById('tout').onclick = function () { tcode = ''; sessionStorage.removeItem('ngts_tcode'); viewTeacher(); };
+      [].forEach.call($app.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { tTab = b.dataset.t; viewTeacher(); }; });
+      [].forEach.call($app.querySelectorAll('[data-g]'), function (b) {
+        b.onclick = function () {
+          var p = d.pending[b.dataset.g], v = document.getElementById('g' + b.dataset.g).value.trim();
+          if (v === '' || isNaN(Number(v))) return;
+          b.disabled = true;
+          post({ action: 'teacher_grade', code: tcode, submission_id: p.submission_id, n: p.n, points: Number(v) })
+            .then(function () { b.textContent = t('saved'); })
+            .catch(function (err) { b.disabled = false; ask(err.message, true); });
+        };
+      });
+      [].forEach.call($app.querySelectorAll('[data-reset]'), function (b) {
+        b.onclick = function () {
+          var st = d.students[b.dataset.reset];
+          ask(t('resetPw') + ': ' + st.name + ' (' + st.username + ')?').then(function (yes) {
+            if (!yes) return;
+            post({ action: 'teacher_reset', code: tcode, username: st.username }).then(function (r) {
+              ask(t('newPw') + ' ' + r.name + ': ' + r.password, true);
+            }).catch(function (err) { ask(err.message, true); });
+          });
+        };
+      });
+      var csvBtn = document.getElementById('csv');
+      if (csvBtn) csvBtn.onclick = function () {
+        var rows = [['time', 'name', 'grade', 'class', 'exercise', 'score', 'max', 'status']].concat(d.recent.map(function (r) {
+          return [r.time, r.name, r.grade, r.className, r.exercise, r.score, r.max, r.status];
+        }));
+        var csv = '\ufeff' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'ngts-results.csv'; a.click();
+      };
+    }).catch(function (e) {
+      if (/កូដ|code/i.test(e.message)) { tcode = ''; sessionStorage.removeItem('ngts_tcode'); }
+      failed(e, viewTeacher);
+    });
+  }
+
+  /* ---------- router ---------- */
+  function route() {
+    setBanner();
+    var h = location.hash.replace(/^#\/?/, '');
+    var m = h.match(/^ex[-\/](.+)$/);
+    if (m) return viewExercise(decodeURIComponent(m[1]));
+    var lm = h.match(/^lesson-(.+)$/);
+    if (lm) return viewLesson(decodeURIComponent(lm[1]));
+    if (h === 'results') return viewResults();
+    if (h === 'teacher') return viewTeacher();
+    viewHome();
+  }
+  document.getElementById('langBtn').hidden = true;
+  window.addEventListener('hashchange', route);
+  route();
+})();

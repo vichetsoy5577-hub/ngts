@@ -1,0 +1,2 @@
+// Used only while config.js has no API_URL (preview mode).
+window.NGTS_DEMO = [{"id": "SAMPLE", "subject": "math", "grade": 0, "minutes": 2, "title_km": "លំហាត់គំរូ", "title_en": "Sample exercise", "qs": [{"n": 1, "type": "choice", "question": "2 + 3 = ?", "options": ["4", "5", "6"], "answer": "5", "points": 1}, {"n": 2, "type": "short", "question": "10 − 4 = ?", "options": [], "answer": "6", "points": 1}]}];
