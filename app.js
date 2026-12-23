@@ -34,7 +34,7 @@
       all: 'ទាំងអស់', questions: 'សំណួរ', min: 'នាទី', gradeN: 'ថ្នាក់ទី',
       noEx: 'មិនទាន់មានលំហាត់សម្រាប់ថ្នាក់នេះទេ។', back: 'ត្រឡប់ក្រោយ',
       answered: 'បានឆ្លើយ', submit: 'ដាក់ស្នើ', sending: 'កំពុងផ្ញើ…',
-      typeAns: 'វាយចម្លើយរបស់អ្នក', writeAns: 'សរសេរចម្លើយ និងវិធីធ្វើនៅទីនេះ',
+      typeAns: 'វាយចម្លើយរបស់អ្នក', preview: 'ចម្លើយអ្នក៖', writeAns: 'សរសេរចម្លើយ និងវិធីធ្វើនៅទីនេះ',
       longHint: 'គ្រូនឹងដាក់ពិន្ទុសំណួរនេះ', pts: 'ពិន្ទុ', pt: 'ពិន្ទុ',
       confirmEmpty: 'អ្នកមិនទាន់ឆ្លើយ {n} សំណួរទេ។ ដាក់ស្នើឥឡូវ?',
       confirmSend: 'ដាក់ស្នើចម្លើយរបស់អ្នក?',
@@ -66,7 +66,7 @@
       all: 'All', questions: 'questions', min: 'min', gradeN: 'Grade',
       noEx: 'No exercises for this grade yet.', back: 'Back',
       answered: 'Answered', submit: 'Submit', sending: 'Sending…',
-      typeAns: 'Type your answer', writeAns: 'Write your answer and working here',
+      typeAns: 'Type your answer', preview: 'Your answer:', writeAns: 'Write your answer and working here',
       longHint: 'Your teacher will grade this one', pts: 'points', pt: 'point',
       confirmEmpty: 'You haven’t answered {n} question(s). Submit now?',
       confirmSend: 'Submit your answers?',
@@ -108,37 +108,11 @@
   function t(k, n) { var s = (T[lang][k] || T.en[k] || k); return n == null ? s : s.replace('{n}', n); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  /* Math display: "lim (x→a)" gets x→a under lim, and (A)/(B) shows as a stacked fraction. Input is plain text; output is escaped HTML. */
-  var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣ′″';
-  var TOK = /[0-9A-Za-zα-ωπ.√′″⁰¹²³⁴⁵⁶⁷⁸⁹ⁿˣ]/;
-  function mClose(str, i) { var o = str[i], c = o === '(' ? ')' : ']', d = 0; for (var k = i; k < str.length; k++) { if (str[k] === o) d++; else if (str[k] === c && --d === 0) return k; } return -1; }
-  function mOpen(str, i) { var c = str[i], o = c === ')' ? '(' : '[', d = 0; for (var k = i; k >= 0; k--) { if (str[k] === c) d++; else if (str[k] === o && --d === 0) return k; } return -1; }
-  function mSide(x) { /* strip one pair of outer brackets when they wrap the whole side */
-    if ((x[0] === '(' || x[0] === '[') && mClose(x, 0) === x.length - 1) return x.slice(1, -1);
-    return x;
-  }
-  function mx(str) {
-    str = String(str == null ? '' : str);
-    for (var i = 0; i < str.length; i++) {
-      if (str[i] !== '/' || str[i - 1] === ' ' || str[i + 1] === ' ') continue;
-      /* numerator, going back */
-      var a = i - 1, grouped = false;
-      while (a >= 0 && SUP.indexOf(str[a]) >= 0) a--;
-      if (str[a] === ')' || str[a] === ']') { var op = mOpen(str, a); if (op < 0) continue; a = op; grouped = true; while (a > 0 && /[A-Za-z√]/.test(str[a - 1])) a--; }
-      else { while (a > 0 && TOK.test(str[a - 1])) a--; if (!TOK.test(str[a] || '')) continue; }
-      var fw = /(?:^|[^A-Za-z])((?:sin|cos|tan|cot|ln|log)(?:²|³)? )$/.exec(str.slice(0, a)); if (fw) a -= fw[1].length;
-      /* denominator, going forward */
-      var b = i + 1;
-      while (b < str.length && /[A-Za-z√]/.test(str[b]) && (str[b + 1] === '(' || /[A-Za-z√]/.test(str[b + 1] || ''))) { if (str[b + 1] === '(') { b++; break; } b++; }
-      if (str[b] === '(' || str[b] === '[') { var cl = mClose(str, b); if (cl < 0) continue; b = cl + 1; grouped = true; }
-      else { if (!TOK.test(str[b] || '')) continue; while (b < str.length && TOK.test(str[b])) b++;
-        if (/^(?:sin|cos|tan|cot|ln|log)(?:²|³)?$/.test(str.slice(i + 1, b)) && str[b] === ' ' && TOK.test(str[b + 1] || '')) { b++; while (b < str.length && TOK.test(str[b])) b++; } }
-      while (b < str.length && SUP.indexOf(str[b]) >= 0) b++;
-      var num = str.slice(a, i), den = str.slice(i + 1, b);
-      if (!grouped && num.indexOf('√') < 0 && den.indexOf('√') < 0) continue;
-      return mx(str.slice(0, a)) + '<span class="m-frac"><span class="m-num">' + mx(mSide(num)) + '</span><span class="m-den">' + mx(mSide(den)) + '</span></span>' + mx(str.slice(b));
-    }
-    return esc(str).replace(/lim\s*\(([^()]*?→[^()]*?)\)/g, '<span class="m-lim">lim<span class="m-sub">$1</span></span>');
+  /* Math display lives in mathshow.js. */
+  var mx = window.mathShow;
+  /* A typed answer, drawn as math when it is math. */
+  function ansHtml(q, given) {
+    return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, given)) || (q.type === 'long' ? esc(given) : mx(given));
   }
   /* A question may end with ⟪fig GRID|DRAWING-JSON⟫: a graph shown with the question. */
   function figSplit(text) {
@@ -146,6 +120,8 @@
     if (!m) return [String(text || ''), ''];
     return [String(text).slice(0, m.index), '<div class="fig">' + NGTS_DRAW.picture(m[2], m[1]) + '</div>'];
   }
+  /* Keypad faces that look like what they make. */
+  var KEYS = { '/': '<span class="m-frac"><span class="m-num">▫</span><span class="m-den">▫</span></span>', '√': mx('√(▫)') };
   function split2(s) { var p = String(s || '').split(' || '); return [p[0], '']; }
   function qhtml(s) { var f = figSplit(split2(s)[0]); return mx(f[0]) + '</p>' + f[1] + '<p hidden>'; }
   function title(ex) { return [ex.title_km || ex.title_en, '']; }
@@ -499,8 +475,12 @@
           var kl = q.type === 'eq' ? ['x', 'y', '=', '²', '√', '(', ')', '/', '−'] : q.type === 'point' ? ['(', ',', ')', '√', '/', '−'] : ['²', '³', '^', '√', '(', ')', '/', '−'];
           var hk = { factor: 'factorHint', eq: 'eqHint', point: 'pointHint', rad: 'radHint' }[q.type] || 'mathHint';
           inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
-            '<div class="keys">' + kl.map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + k + '</button>'; }).join('') + '</div>' +
-            '<div class="hint">' + esc(t(hk)) + '</div>';
+            '<div class="keys">' + kl.map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + (KEYS[k] || k) + '</button>'; }).join('') + '</div>' +
+            '<div class="pv" id="pv' + q.n + '" aria-live="polite" hidden></div><div class="hint">' + (hk === 'mathHint' ? esc(t(hk)) : mx(t(hk))) + '</div>';
+        } else if (ex.subject === 'math') {
+          inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+            '<div class="keys">' + ['/', '−'].concat(Number(ex.grade) === 12 ? ['+', '∞'] : []).map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + (KEYS[k] || k) + '</button>'; }).join('') + '</div>' +
+            '<div class="pv" id="pv' + q.n + '" aria-live="polite" hidden></div>';
         } else {
           inner = '<input type="text" data-n="' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
         }
@@ -514,6 +494,14 @@
         '<div class="progress"><i id="bar"></i></div></div>' + body +
         '<div class="submitbar"><div class="in"><span class="count" id="cnt"></span><button class="btn" id="send">' + esc(t('submit')) + '</button></div></div>');
 
+      /* Shows the typed answer as real math, so the student sees what the fraction bar and the root cover. */
+      function preview(n) {
+        var el = document.getElementById('pv' + n), q = qs.filter(function (x) { return String(x.n) === String(n); })[0];
+        if (!el || !q) return;
+        var v = String(answers[n] || ''), h = /[\/√^⁰¹²³⁴-⁹]|sqrt/.test(v) ? (q.type === 'short' ? mx(v) : mathShowTyped(q.type, v)) : '';
+        el.innerHTML = h ? '<span class="muted">' + esc(t('preview')) + '</span> ' + h : '';
+        el.hidden = !h;
+      }
       function count() { return qs.filter(function (q) { return String(answers[q.n] || '').trim() !== ''; }).length; }
       function update() {
         var c = count();
@@ -530,7 +518,7 @@
         };
       });
       [].forEach.call($app.querySelectorAll('input[data-n], textarea[data-n]'), function (el) {
-        el.oninput = function () { answers[el.dataset.n] = el.value; update(); };
+        el.oninput = function () { answers[el.dataset.n] = el.value; update(); preview(el.dataset.n); };
       });
       [].forEach.call($app.querySelectorAll('.key'), function (b) {
         b.onmousedown = function (e) { e.preventDefault(); };
@@ -539,13 +527,14 @@
           var a = el.selectionStart == null ? el.value.length : el.selectionStart, z = el.selectionEnd == null ? a : el.selectionEnd;
           el.value = el.value.slice(0, a) + k + el.value.slice(z);
           el.focus(); try { el.setSelectionRange(a + k.length, a + k.length); } catch (e) {}
-          answers[el.dataset.n] = el.value; update();
+          answers[el.dataset.n] = el.value; update(); preview(el.dataset.n);
         };
       });
       qs.forEach(function (q) {
         if (q.type === 'draw' || q.type === 'plot') NGTS_DRAW.bind(q.n, answers[q.n] || '', q.options, function (v) { answers[q.n] = v; update(); });
       });
       update();
+      qs.forEach(function (q) { preview(q.n); });
 
       document.getElementById('send').onclick = function () {
         var missing = qs.length - count();
@@ -583,8 +572,8 @@
       return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span class="tag ' + cls + '">' + esc(tag) + '</span></div>' +
         '<p class="qtext" style="font-size:15px">' + qhtml(q.question) + '</p>' +
         (q.type === 'draw' || q.type === 'plot' ? '<p class="ans">' + esc(t('yourAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, q.options) : ' <b>' + esc(t('none')) + '</b></p>') :
-        '<p class="ans">' + esc(t('yourAns')) + ': <b>' + (given ? esc(given) : esc(t('none'))) + '</b></p>') +
-        (r.correct === false && r.answer ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + esc(r.answer) + '</b></p>' : '') + '</div>';
+        '<p class="ans">' + esc(t('yourAns')) + ': <b>' + (given ? ansHtml(q, given) : esc(t('none'))) + '</b></p>') +
+        (r.correct === false && r.answer ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + mx(r.answer) + '</b></p>' : '') + '</div>';
     }).join('');
 
     render('<div class="card score"><div class="ring" style="--p:' + pct + '"><div>' + kmNum(pct) + '%</div></div>' +
@@ -706,12 +695,12 @@
         else { auto += a.max; got += a.points; if (a.points >= a.max) { cls = 'good'; tag = t('correct'); } else { cls = 'bad'; tag = t('wrong'); } }
         var pic = a.type === 'draw' || a.type === 'plot', given = String(a.answer || '').trim();
         var right = a.type === 'draw' ? '' : a.type === 'long' ? (a.correct ? '<p class="ans muted">' + esc(t('guide')) + ': ' + esc(a.correct) + '</p>' : '')
-          : (a.correct ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + esc(a.correct) + '</b></p>' : '');
+          : (a.correct ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + mx(a.correct) + '</b></p>' : '');
         if (pic) right = '';
         return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span><span class="muted">' + (a.points === null ? '…' : kmNum(a.points)) + ' / ' + kmNum(a.max) + '</span> <span class="tag ' + cls + '">' + esc(tag) + '</span></span></div>' +
           '<p class="qtext" style="font-size:15px">' + qhtml(a.question) + '</p>' +
           (pic ? '<p class="ans">' + esc(t('stuAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, a.options) : ' <b>' + esc(t('none')) + '</b></p>')
-               : '<p class="ans">' + esc(t('stuAns')) + ': <b>' + (given ? esc(given) : esc(t('none'))) + '</b></p>') + right + '</div>';
+               : '<p class="ans">' + esc(t('stuAns')) + ': <b>' + (given ? ansHtml(a, given) : esc(t('none'))) + '</b></p>') + right + '</div>';
       }).join('');
       var when = new Date(s.time).toLocaleString('km-KH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
       render(back + '<div class="card"><div class="qnum"><span><b>' + esc(s.name) + '</b> · ' + esc(classLabel(s.grade, s.track)) + (s.className ? ' · ' + esc(s.className) : '') + '</span>' +

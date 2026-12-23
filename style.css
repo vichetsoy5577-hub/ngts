@@ -227,7 +227,7 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .box.rule { background: #eef6e8; } .box.rule .bl { color: #3f7d1c; }
 .box.note { background: #fdf3e3; } .box.note .bl { color: #b45309; }
 .box.formula { background: #f1ecfe; } .box.formula .bl { color: #6d28d9; }
-.box.ex { background: #fff; border: 1.5px solid var(--line); } .box.ex .bl { color: var(--muted); }
+.box.ex { display: block; background: #fff; border: 1.5px solid var(--line); } .box.ex .bl { color: var(--muted); }
 .fx { font-size: 16px; padding: 3px 0; }
 .box.formula .fx { font-size: 17px; font-weight: 500; }
 .exq { font-weight: 500; }
@@ -287,12 +287,33 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .hero .badge-logo { display: flex; }
 .btn.sm { padding: 6px 12px; font-size: 13px; min-height: 0; white-space: nowrap; }
 /* math display */
+.mx, input.math { font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', 'Kantumruy Pro', serif; }
+.mx { font-size: 1.06em; font-variant-numeric: lining-nums; }
+.m-nb { white-space: nowrap; }
+.mx i { font-style: normal; } .mx i.m-v { font-style: italic; }
+.mx sup, .mx sub { font-size: .68em; line-height: 0; position: relative; vertical-align: baseline; }
+.mx sup { top: -.52em; margin-left: .06em; } .mx sub { top: .28em; }
 .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 3px 0 1px; }
-.m-lim .m-sub { font-size: .68em; white-space: nowrap; }
-.m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; margin: 2px 2px; white-space: nowrap; }
-.m-frac > span { padding: 0 3px; }
-.m-frac > .m-num { border-bottom: 1.5px solid currentColor; }
-.m-frac .m-frac { font-size: .92em; }
+.m-lim .m-sub { font-size: .7em; white-space: nowrap; }
+.m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.25; margin: 3px 2px; white-space: nowrap; font-size: .94em; }
+.m-frac > span { padding: 1px 4px; }
+.m-frac > .m-num { align-self: stretch; text-align: center; border-bottom: 1.4px solid currentColor; }
+.m-rt { position: relative; display: inline-block; padding-left: .62em; margin: 1px 1px 0; line-height: 1.2; white-space: nowrap; }
+.m-rt.m-ixd { margin-left: .3em; }
+.m-rs { position: absolute; left: 0; top: 0; width: .64em; height: 100%; overflow: visible; }
+.m-rs path { fill: none; stroke: currentColor; stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.m-rd { display: inline-block; border-top: 1.4px solid currentColor; padding: 1px 2px 0 1px; }
+.m-ix { position: absolute; left: -.28em; bottom: 50%; font-size: .62em; line-height: 1; }
+.m-g { position: relative; display: inline-block; vertical-align: middle; padding: 0 .36em; white-space: nowrap; }
+.m-g > .m-pl, .m-g > .m-pr { position: absolute; top: 1px; bottom: 1px; width: .28em; border: 0 solid currentColor; }
+.m-g > .m-pl { left: .04em; border-left-width: 1.4px; } .m-g > .m-pr { right: .04em; border-right-width: 1.4px; }
+.m-gr > .m-pl { border-radius: 100% 0 0 100% / 50% 0 0 50%; } .m-gr > .m-pr { border-radius: 0 100% 100% 0 / 0 50% 50% 0; }
+.m-gs > .m-pl, .m-gs > .m-pr { border-top-width: 1.4px; border-bottom-width: 1.4px; width: .2em; }
+.qtext, .lp, .box p, .fx, .ans { overflow-wrap: break-word; }
+.fx, .qtext, .exq, .box.rule p, .box.def p, .box.note p, .lp, .opt > span:last-child, .ans { overflow-x: auto; overflow-y: hidden; }
+.key .m-frac { font-size: .62em; margin: 0; line-height: 1; } .key .mx { font-size: .95em; }
+.pv { margin-top: 10px; padding: 8px 12px; background: var(--blue-soft); border-radius: 10px; font-size: 19px; overflow-x: auto; }
+.pv .muted { font-size: 13px; margin-right: 6px; }
 .dg-asy { stroke: #8aa4bd; stroke-width: 1.3; stroke-dasharray: 5 5; }
 .dg-b { white-space: nowrap; }
 .fig { margin: 6px 0 12px; max-width: 320px; }
