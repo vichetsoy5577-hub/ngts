@@ -3,21 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>លំហាត់សិស្ស</title>
+<title>លំហាត់សិស្ស · សាលារៀនសេចក្ដីសង្ឃឹមកម្ពុជា</title>
 <meta name="description" content="មេរៀន និងលំហាត់សម្រាប់សិស្ស">
-<meta name="theme-color" content="#1b96e2">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#108743">
+<link rel="icon" href="../assets/hope-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261223d">
+<link rel="stylesheet" href="../style.css?v=20261223e">
+<style>
+  /* Hope colours, from the logo */
+  :root { --blue: #108743; --blue-dark: #0b6233; --blue-soft: #e7f4ec; }
+  input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(16, 135, 67, .15); }
+  .lg-C { background: #108743; } .lg-D { background: #2e9359; }
+</style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#home">
-    <span id="brandLogo"></span>
+    <img id="brandLogo" src="../assets/hope-logo.jpg" alt="" width="44" height="44">
     <span class="brand-text">
-      <strong id="brandName"></strong>
+      <strong id="brandName">សាលារៀនសេចក្ដីសង្ឃឹមកម្ពុជា</strong>
     </span>
   </a>
   <button id="langBtn" class="lang" type="button" hidden></button>
@@ -25,15 +31,15 @@
 <div id="banner"></div>
 <main id="app" aria-live="polite"></main>
 <footer class="foot">
-  <span id="brandFoot"></span>
+  <span id="brandFoot">© សាលារៀនសេចក្ដីសង្ឃឹមកម្ពុជា</span>
   <a href="#teacher" id="teacherLink">សម្រាប់គ្រូ</a>
 </footer>
-<script>window.NGTS_BRAND = { id: 'hope', name: 'Hope', since: '', logo: '', root: '../' };</script>
-<script src="../config.js?v=20261223d"></script>
+<script>window.NGTS_BRAND = { id: 'hope', name: 'សាលារៀនសេចក្ដីសង្ឃឹមកម្ពុជា', since: '', logo: 'assets/hope-logo.jpg', root: '../' };</script>
+<script src="../config.js?v=20261223e"></script>
 <script src="../demo-data.js"></script>
-<script src="../lessons.js?v=20261223d"></script>
-<script src="../mathcheck.js?v=20261223d"></script>
-<script src="../draw.js?v=20261223d"></script>
-<script src="../app.js?v=20261223d"></script>
+<script src="../lessons.js?v=20261223e"></script>
+<script src="../mathcheck.js?v=20261223e"></script>
+<script src="../draw.js?v=20261223e"></script>
+<script src="../app.js?v=20261223e"></script>
 </body>
 </html>
