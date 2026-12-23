@@ -293,3 +293,6 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .m-frac > span { padding: 0 3px; }
 .m-frac > .m-num { border-bottom: 1.5px solid currentColor; }
 .m-frac .m-frac { font-size: .92em; }
+.dg-asy { stroke: #8aa4bd; stroke-width: 1.3; stroke-dasharray: 5 5; }
+.dg-b { white-space: nowrap; }
+.fig { margin: 6px 0 12px; max-width: 320px; }

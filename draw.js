@@ -7,12 +7,17 @@
  *   {t:'c', a:[x,y], b:[x,y]}   circle with centre a through point b; t:'e' is the same circle dashed
  *   {t:'f', pts:[[x,y],...]}    pen stroke
  *   {t:'h', pts:[[x,y],...]}    shading stroke (wide, see-through)
+ *   {t:'pv', a:[h,k], b:[x,y]}  parabola with vertex a, axis up/down, through b; t:'ph' axis left/right
+ *   {t:'el', a:[h,k], b:[x,y]}  ellipse with centre a; b is a corner of its box, so the semi-axes are |bx−h| and |by−k|
+ *   {t:'hx', a:[h,k], b:[x,y]}  hyperbola opening left/right, centre a, box corner b (asymptotes through the box corners); t:'hy' opens up/down
  */
 (function () {
   var W = 320, H = 320, PAD = 0;
   var TOOLS = {
-    p: 'ចំណុច', l: 'បន្ទាត់', d: 'បន្ទាត់ដាច់ៗ', s: 'អង្កត់', c: 'រង្វង់', e: 'រង្វង់ដាច់ៗ', f: 'ខ្មៅដៃ', h: 'ពណ៌តំបន់'
+    p: 'ចំណុច', l: 'បន្ទាត់', d: 'បន្ទាត់ដាច់ៗ', s: 'អង្កត់', c: 'រង្វង់', e: 'រង្វង់ដាច់ៗ', f: 'ខ្មៅដៃ', h: 'ពណ៌តំបន់',
+    pv: 'ប៉ារ៉ាបូល ↕', ph: 'ប៉ារ៉ាបូល ↔', el: 'អេលីប', hx: 'អ៊ីពែបូល ↔', hy: 'អ៊ីពែបូល ↕'
   };
+  var CONIC = { pv: 1, ph: 1, el: 1, hx: 1, hy: 1 };
 
   function gridOf(opt) {
     var nums = String(Array.isArray(opt) ? opt.join(' ') : (opt || '')).replace(/[\u2212\u2013]/g, '-').match(/-?\d+(\.\d+)?/g);
@@ -59,6 +64,24 @@
       var r = Math.sqrt(Math.pow(s.b[0] - s.a[0], 2) + Math.pow(s.b[1] - s.a[1], 2));
       return '<ellipse cx="' + sx(g, s.a[0]) + '" cy="' + sy(g, s.a[1]) + '" rx="' + (r / (g.x1 - g.x0) * W) + '" ry="' + (r / (g.y1 - g.y0) * H) + '" class="dg-s' + (s.t === 'e' ? ' dash' : '') + '" fill="none"/>' + dot(g, s.a, 'dg-q') + label(g, s.a);
     }
+    if (CONIC[s.t] && s.a && s.b) {
+      var h = s.a[0], k = s.a[1], wx = Math.abs(s.b[0] - h), wy = Math.abs(s.b[1] - k), P = [], P2 = [], i, tt;
+      var path = function (arr) { return '<polyline points="' + arr.map(function (q) { return sx(g, q[0]).toFixed(1) + ',' + sy(g, q[1]).toFixed(1); }).join(' ') + '" class="dg-s" fill="none"/>'; };
+      if (s.t === 'pv' && s.b[0] !== h) { var A = (s.b[1] - k) / Math.pow(s.b[0] - h, 2); for (i = 0; i <= 120; i++) { tt = g.x0 - 1 + (g.x1 - g.x0 + 2) * i / 120; P.push([tt, k + A * (tt - h) * (tt - h)]); } return path(P) + dot(g, s.a, 'dg-q') + label(g, s.a); }
+      if (s.t === 'ph' && s.b[1] !== k) { var B = (s.b[0] - h) / Math.pow(s.b[1] - k, 2); for (i = 0; i <= 120; i++) { tt = g.y0 - 1 + (g.y1 - g.y0 + 2) * i / 120; P.push([h + B * (tt - k) * (tt - k), tt]); } return path(P) + dot(g, s.a, 'dg-q') + label(g, s.a); }
+      if (s.t === 'el' && wx && wy) return '<ellipse cx="' + sx(g, h) + '" cy="' + sy(g, k) + '" rx="' + (wx / (g.x1 - g.x0) * W) + '" ry="' + (wy / (g.y1 - g.y0) * H) + '" class="dg-s" fill="none"/>' + dot(g, s.a, 'dg-q') + label(g, s.a);
+      if ((s.t === 'hx' || s.t === 'hy') && wx && wy) {
+        var M = 3.2, out = '', sl = wy / wx, span = 2 * (g.x1 - g.x0 + g.y1 - g.y0);
+        for (i = 0; i <= 80; i++) {
+          tt = -M + 2 * M * i / 80; var ch = (Math.exp(tt) + Math.exp(-tt)) / 2, sh = (Math.exp(tt) - Math.exp(-tt)) / 2;
+          if (s.t === 'hx') { P.push([h + wx * ch, k + wy * sh]); P2.push([h - wx * ch, k + wy * sh]); }
+          else { P.push([h + wx * sh, k + wy * ch]); P2.push([h + wx * sh, k - wy * ch]); }
+        }
+        [1, -1].forEach(function (m) { out += '<line x1="' + sx(g, h - span) + '" y1="' + sy(g, k - m * sl * span) + '" x2="' + sx(g, h + span) + '" y2="' + sy(g, k + m * sl * span) + '" class="dg-asy"/>'; });
+        return out + path(P) + path(P2) + dot(g, s.a, 'dg-q') + label(g, s.a);
+      }
+      return '';
+    }
     if ((s.t === 'f' || s.t === 'h') && s.pts && s.pts.length) {
       var pts = s.pts.map(function (p) { return sx(g, p[0]).toFixed(1) + ',' + sy(g, p[1]).toFixed(1); });
       if (pts.length === 1) pts.push(pts[0]);
@@ -77,8 +100,9 @@
     return '<svg class="dg-svg ro" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + svgInner(g, parse(value), null) + '</svg>';
   }
   /* Editable drawing. kind: 'draw' or 'plot'. Returns html; call bind() after it is in the page. */
-  function editorHtml(id, kind) {
-    var tools = kind === 'plot' ? ['p', 'l', 's', 'c'] : ['p', 'l', 'd', 's', 'c', 'e', 'f', 'h'];
+  function editorHtml(id, kind, opt) {
+    var conic = /conic/i.test(String(Array.isArray(opt) ? opt.join(' ') : (opt || '')));
+    var tools = conic ? ['p', 'l', 'pv', 'ph', 'el', 'hx', 'hy'] : kind === 'plot' ? ['p', 'l', 's', 'c'] : ['p', 'l', 'd', 's', 'c', 'e', 'f', 'h'];
     return '<div class="dg" id="dg' + id + '"><div class="dg-tools">' +
       tools.map(function (k, i) { return '<button type="button" class="dg-b' + (i === 0 ? ' on' : '') + '" data-tool="' + k + '">' + TOOLS[k] + '</button>'; }).join('') +
       '<button type="button" class="dg-b alt" data-act="undo">↶ ត្រឡប់</button><button type="button" class="dg-b alt" data-act="clear">លុបទាំងអស់</button></div>' +
@@ -87,7 +111,10 @@
   }
   var HINTS = {
     p: 'ចុចលើក្រឡា ដើម្បីដាក់ចំណុច', l: 'ចុចពីរចំណុច ដើម្បីគូសបន្ទាត់', d: 'ចុចពីរចំណុច ដើម្បីគូសបន្ទាត់ដាច់ៗ', s: 'ចុចចំណុចចុងទាំងពីរនៃអង្កត់',
-    c: 'ចុចផ្ចិតសិន រួចចុចចំណុចមួយនៅលើរង្វង់', e: 'ចុចផ្ចិតសិន រួចចុចចំណុចមួយនៅលើរង្វង់ដាច់ៗ', f: 'អូសម្រាមដៃ ដើម្បីគូស', h: 'អូសម្រាមដៃ ដើម្បីដាក់ពណ៌លើតំបន់'
+    c: 'ចុចផ្ចិតសិន រួចចុចចំណុចមួយនៅលើរង្វង់', e: 'ចុចផ្ចិតសិន រួចចុចចំណុចមួយនៅលើរង្វង់ដាច់ៗ', f: 'អូសម្រាមដៃ ដើម្បីគូស', h: 'អូសម្រាមដៃ ដើម្បីដាក់ពណ៌លើតំបន់',
+    pv: 'ចុចកំពូលសិន រួចចុចចំណុចមួយទៀតនៅលើប៉ារ៉ាបូល', ph: 'ចុចកំពូលសិន រួចចុចចំណុចមួយទៀតនៅលើប៉ារ៉ាបូល',
+    el: 'ចុចផ្ចិតសិន រួចចុចចំណុច (ផ្ចិត + a , ផ្ចិត + b) ដែលជាជ្រុងនៃចតុកោណព័ទ្ធអេលីប',
+    hx: 'ចុចផ្ចិតសិន រួចចុចចំណុច (ផ្ចិត + a , ផ្ចិត + b) ។ អាស៊ីមតូតកាត់តាមជ្រុងនៃចតុកោណនេះ', hy: 'ចុចផ្ចិតសិន រួចចុចចំណុច (ផ្ចិត + b , ផ្ចិត + a) ។ អាស៊ីមតូតកាត់តាមជ្រុងនៃចតុកោណនេះ'
   };
   function bind(id, value, opt, onChange) {
     var root = document.getElementById('dg' + id); if (!root) return;
@@ -116,7 +143,10 @@
       var q = snap(p); last = q;
       if (tool === 'p') { shapes.push({ t: 'p', a: q }); save(); }
       else if (!temp) temp = q;
-      else if (temp[0] !== q[0] || temp[1] !== q[1]) { shapes.push({ t: tool, a: temp, b: q }); temp = null; save(); }
+      else if (temp[0] !== q[0] || temp[1] !== q[1]) {
+        var bad = (tool === 'pv' && q[0] === temp[0]) || (tool === 'ph' && q[1] === temp[1]) || ((tool === 'el' || tool === 'hx' || tool === 'hy') && (q[0] === temp[0] || q[1] === temp[1]));
+        if (!bad) { shapes.push({ t: tool, a: temp, b: q }); temp = null; save(); }
+      }
       draw(); setHint();
     });
     svg.addEventListener('pointermove', function (e) {

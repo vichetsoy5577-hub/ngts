@@ -30,7 +30,7 @@
       cheers: ['ថ្ងៃនេះជាថ្ងៃល្អសម្រាប់រៀន។ គ្រូជឿជាក់លើអ្នក។', 'ខុសក៏មិនអីដែរ ព្រោះការខុសជួយឱ្យយើងរៀន។', 'រៀនម្តងបន្តិច ប៉ុន្តែរៀនរាល់ថ្ងៃ។ អ្នកធ្វើបាន។', 'ញញឹមសិន ហើយចាប់ផ្តើមទៅ។ យើងរីករាយដែលអ្នកមកវិញ។', 'ការខិតខំរបស់អ្នកថ្ងៃនេះ នឹងក្លាយជាភាពជោគជ័យថ្ងៃស្អែក។'],
       name: 'ឈ្មោះរបស់អ្នក', grade: 'ថ្នាក់ទី', cls: 'ក្រុម / ម៉ោងរៀន (មិនចាំបាច់)',
       start: 'ចាប់ផ្តើម', needName: 'សូមសរសេរឈ្មោះ និងជ្រើសថ្នាក់',
-      q: 'សំណួរ', cancel: 'បោះបង់', important: 'សំខាន់', username: 'ឈ្មោះអ្នកប្រើ', password: 'ពាក្យសម្ងាត់', password2: 'វាយពាក្យសម្ងាត់ម្តងទៀត', signup: 'បង្កើតគណនី', userHint: 'ឧទាហរណ៍ dara10 (៣ ដល់ ៣០ តួ គ្មានដកឃ្លា)', pwHint: 'យ៉ាងតិច ៤ តួ', pwMismatch: 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា', needLogin: 'សូមសរសេរឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់', badLogin: 'ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ', userTaken: 'ឈ្មោះអ្នកប្រើនេះមានគេប្រើហើយ', forgot: 'ភ្លេចពាក្យសម្ងាត់? សូមសួរគ្រូរបស់អ្នក។', students: 'សិស្ស', resetPw: 'ប្តូរពាក្យសម្ងាត់', newPw: 'ពាក្យសម្ងាត់ថ្មីរបស់',  mathHint: 'វាយស្វ័យគុណដោយ ^ ឬប៊ូតុងខាងក្រោម៖ x^2 = x²', factorHint: 'សរសេរជាផលគុណ ឧទាហរណ៍ (x + 2)(x − 3)', radHint: 'សរសេរជាទម្រង់សាមញ្ញបំផុត ឧទាហរណ៍ 4√2 ឬ (√6)/2 (គ្មាន √ នៅភាគបែង)', drawHint: 'គូសលើក្រឡា។ គ្រូនឹងពិនិត្យរូបរបស់អ្នក។', plotHint: 'ដៅចំណុច ឬគូសបន្ទាត់ និងរង្វង់លើក្រឡា។ គេពិនិត្យចម្លើយភ្លាមៗ។', eqHint: 'សរសេរសមីការពេញ ឧទាហរណ៍ y = 2x + 3 ឬ (x − 1)² + y² = 4', pointHint: 'សរសេរកូអរដោនេ ឧទាហរណ៍ (3, −2) ឬ (1/2, 5)', chapter: 'ជំពូកទី', lesson: 'មេរៀនទី', readLesson: 'អានមេរៀន', practice: 'លំហាត់', test: 'លំហាត់ជំពូក', goals: 'វត្ថុបំណង', def: 'និយមន័យ', rule: 'ជាទូទៅ', note: 'សម្គាល់', formulas: 'រូបមន្ត', example: 'លំហាត់គំរូ', showSol: 'បង្ហាញដំណោះស្រាយ', hideSol: 'លាក់ដំណោះស្រាយ', nowPractice: 'ឥឡូវធ្វើលំហាត់', moreEx: 'លំហាត់ផ្សេងទៀត', startHere: 'ចាប់ផ្តើមនៅទីនេះ', hello: 'សួស្តី', change: 'ប្តូរ', myGrade: 'ថ្នាក់របស់ខ្ញុំ', allGrades: 'គ្រប់ថ្នាក់',
+      q: 'សំណួរ', cancel: 'បោះបង់', important: 'សំខាន់', username: 'ឈ្មោះអ្នកប្រើ', password: 'ពាក្យសម្ងាត់', password2: 'វាយពាក្យសម្ងាត់ម្តងទៀត', signup: 'បង្កើតគណនី', userHint: 'ឧទាហរណ៍ dara10 (៣ ដល់ ៣០ តួ គ្មានដកឃ្លា)', pwHint: 'យ៉ាងតិច ៤ តួ', pwMismatch: 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា', needLogin: 'សូមសរសេរឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់', badLogin: 'ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ', userTaken: 'ឈ្មោះអ្នកប្រើនេះមានគេប្រើហើយ', forgot: 'ភ្លេចពាក្យសម្ងាត់? សូមសួរគ្រូរបស់អ្នក។', students: 'សិស្ស', resetPw: 'ប្តូរពាក្យសម្ងាត់', newPw: 'ពាក្យសម្ងាត់ថ្មីរបស់',  mathHint: 'វាយស្វ័យគុណដោយ ^ ឬប៊ូតុងខាងក្រោម៖ x^2 = x²', factorHint: 'សរសេរជាផលគុណ ឧទាហរណ៍ (x + 2)(x − 3)', radHint: 'សរសេរជាទម្រង់សាមញ្ញបំផុត ឧទាហរណ៍ 4√2 ឬ (√6)/2 (គ្មាន √ នៅភាគបែង)', drawHint: 'គូសលើក្រឡា។ គ្រូនឹងពិនិត្យរូបរបស់អ្នក។', plotHint: 'ដៅចំណុច ឬគូសបន្ទាត់ និងរង្វង់លើក្រឡា។ គេពិនិត្យចម្លើយភ្លាមៗ។', conicHint: 'ជ្រើសឧបករណ៍ ប៉ារ៉ាបូល អេលីប ឬអ៊ីពែបូល រួចគូសលើក្រឡា។ បើលំហាត់សួរ ដៅចំណុច (ឧទាហរណ៍ កំណុំ) ផង។ គេពិនិត្យចម្លើយភ្លាមៗ។', eqHint: 'សរសេរសមីការពេញ ឧទាហរណ៍ y = 2x + 3 ឬ (x − 1)² + y² = 4', pointHint: 'សរសេរកូអរដោនេ ឧទាហរណ៍ (3, −2) ឬ (1/2, 5)', chapter: 'ជំពូកទី', lesson: 'មេរៀនទី', readLesson: 'អានមេរៀន', practice: 'លំហាត់', test: 'លំហាត់ជំពូក', goals: 'វត្ថុបំណង', def: 'និយមន័យ', rule: 'ជាទូទៅ', note: 'សម្គាល់', formulas: 'រូបមន្ត', example: 'លំហាត់គំរូ', showSol: 'បង្ហាញដំណោះស្រាយ', hideSol: 'លាក់ដំណោះស្រាយ', nowPractice: 'ឥឡូវធ្វើលំហាត់', moreEx: 'លំហាត់ផ្សេងទៀត', startHere: 'ចាប់ផ្តើមនៅទីនេះ', hello: 'សួស្តី', change: 'ប្តូរ', myGrade: 'ថ្នាក់របស់ខ្ញុំ', allGrades: 'គ្រប់ថ្នាក់',
       all: 'ទាំងអស់', questions: 'សំណួរ', min: 'នាទី', gradeN: 'ថ្នាក់ទី',
       noEx: 'មិនទាន់មានលំហាត់សម្រាប់ថ្នាក់នេះទេ។', back: 'ត្រឡប់ក្រោយ',
       answered: 'បានឆ្លើយ', submit: 'ដាក់ស្នើ', sending: 'កំពុងផ្ញើ…',
@@ -62,7 +62,7 @@
       welcomeSub: 'Do exercises and see your score right away',
       name: 'Your name', grade: 'Grade', cls: 'Class or study time (optional)',
       start: 'Start', needName: 'Please type your name and choose your grade',
-      q: 'Question', cancel: 'Cancel', mathHint: 'Type powers with ^ or the buttons below: x^2 = x²', factorHint: 'Write it as a product, like (x + 2)(x − 3)', radHint: 'Simplest form', drawHint: 'Draw on the grid', plotHint: 'Plot on the grid', eqHint: 'Write the whole equation', pointHint: 'Write the point, like (3, −2)', chapter: 'Chapter', lesson: 'Lesson', readLesson: 'Read the lesson', practice: 'Practice', test: 'Chapter test', goals: 'Goals', def: 'Definition', rule: 'In general', note: 'Note', formulas: 'Formulas', example: 'Worked example', showSol: 'Show solution', hideSol: 'Hide solution', nowPractice: 'Now practise', moreEx: 'More exercises', startHere: 'Start here', hello: 'Hello', change: 'Change', myGrade: 'My grade', allGrades: 'All grades',
+      q: 'Question', cancel: 'Cancel', mathHint: 'Type powers with ^ or the buttons below: x^2 = x²', factorHint: 'Write it as a product, like (x + 2)(x − 3)', radHint: 'Simplest form', drawHint: 'Draw on the grid', plotHint: 'Plot on the grid', conicHint: 'Pick the parabola, ellipse or hyperbola tool and draw on the grid', eqHint: 'Write the whole equation', pointHint: 'Write the point, like (3, −2)', chapter: 'Chapter', lesson: 'Lesson', readLesson: 'Read the lesson', practice: 'Practice', test: 'Chapter test', goals: 'Goals', def: 'Definition', rule: 'In general', note: 'Note', formulas: 'Formulas', example: 'Worked example', showSol: 'Show solution', hideSol: 'Hide solution', nowPractice: 'Now practise', moreEx: 'More exercises', startHere: 'Start here', hello: 'Hello', change: 'Change', myGrade: 'My grade', allGrades: 'All grades',
       all: 'All', questions: 'questions', min: 'min', gradeN: 'Grade',
       noEx: 'No exercises for this grade yet.', back: 'Back',
       answered: 'Answered', submit: 'Submit', sending: 'Sending…',
@@ -140,7 +140,14 @@
     }
     return esc(str).replace(/lim\s*\(([^()]*?→[^()]*?)\)/g, '<span class="m-lim">lim<span class="m-sub">$1</span></span>');
   }
+  /* A question may end with ⟪fig GRID|DRAWING-JSON⟫: a graph shown with the question. */
+  function figSplit(text) {
+    var m = /\s*⟪fig ([^|⟫]*)\|([^⟫]*)⟫\s*$/.exec(String(text || ''));
+    if (!m) return [String(text || ''), ''];
+    return [String(text).slice(0, m.index), '<div class="fig">' + NGTS_DRAW.picture(m[2], m[1]) + '</div>'];
+  }
   function split2(s) { var p = String(s || '').split(' || '); return [p[0], '']; }
+  function qhtml(s) { var f = figSplit(split2(s)[0]); return mx(f[0]) + '</p>' + f[1] + '<p hidden>'; }
   function title(ex) { return [ex.title_km || ex.title_en, '']; }
   function subjName(s) { return (SUBJ[s] || { km: s, en: s })[lang]; }
   /* Grade 12 has two tracks. Exercise ids M12S-… are science, M12H-… are social science. */
@@ -485,7 +492,7 @@
               String.fromCharCode(65 + j) + '</span><span>' + mx(o) + '</span></button>';
           }).join('') + '</div>';
         } else if (q.type === 'draw' || q.type === 'plot') {
-          inner = NGTS_DRAW.editorHtml(q.n, q.type) + '<div class="hint">' + esc(t(q.type === 'plot' ? 'plotHint' : 'drawHint')) + '</div>';
+          inner = NGTS_DRAW.editorHtml(q.n, q.type, q.options) + '<div class="hint">' + esc(t(/conic/i.test(String(q.options)) ? 'conicHint' : q.type === 'plot' ? 'plotHint' : 'drawHint')) + '</div>';
         } else if (q.type === 'long') {
           inner = '<textarea data-n="' + q.n + '" placeholder="' + esc(t('writeAns')) + '">' + esc(answers[q.n] || '') + '</textarea><div class="hint">' + esc(t('longHint')) + '</div>';
         } else if (q.type === 'expr' || q.type === 'factor' || q.type === 'eq' || q.type === 'point' || q.type === 'rad') {
@@ -498,7 +505,7 @@
           inner = '<input type="text" data-n="' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
         }
         return '<div class="card q" id="q' + q.n + '"><div class="qnum"><span>' + esc(t('q')) + ' ' + kmNum(i + 1) + '/' + kmNum(qs.length) + '</span><span>' +
-          kmNum(q.points) + ' ' + esc(q.points === 1 ? t('pt') : t('pts')) + '</span></div><p class="qtext">' + mx(tx[0]) + '</p>' +
+          kmNum(q.points) + ' ' + esc(q.points === 1 ? t('pt') : t('pts')) + '</span></div><p class="qtext">' + qhtml(q.question) + '</p>' +
           (tx[1] ? '<p class="qtext2">' + esc(tx[1]) + '</p>' : '') + inner + '</div>';
       }).join('');
 
@@ -574,7 +581,7 @@
       else { cls = 'bad'; tag = t('wrong'); }
       var given = String(answers[q.n] || '').trim();
       return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span class="tag ' + cls + '">' + esc(tag) + '</span></div>' +
-        '<p class="qtext" style="font-size:15px">' + mx(tx[0]) + '</p>' +
+        '<p class="qtext" style="font-size:15px">' + qhtml(q.question) + '</p>' +
         (q.type === 'draw' || q.type === 'plot' ? '<p class="ans">' + esc(t('yourAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, q.options) : ' <b>' + esc(t('none')) + '</b></p>') :
         '<p class="ans">' + esc(t('yourAns')) + ': <b>' + (given ? esc(given) : esc(t('none'))) + '</b></p>') +
         (r.correct === false && r.answer ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + esc(r.answer) + '</b></p>' : '') + '</div>';
@@ -702,7 +709,7 @@
           : (a.correct ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + esc(a.correct) + '</b></p>' : '');
         if (pic) right = '';
         return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span><span class="muted">' + (a.points === null ? '…' : kmNum(a.points)) + ' / ' + kmNum(a.max) + '</span> <span class="tag ' + cls + '">' + esc(tag) + '</span></span></div>' +
-          '<p class="qtext" style="font-size:15px">' + mx(split2(a.question)[0]) + '</p>' +
+          '<p class="qtext" style="font-size:15px">' + qhtml(a.question) + '</p>' +
           (pic ? '<p class="ans">' + esc(t('stuAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, a.options) : ' <b>' + esc(t('none')) + '</b></p>')
                : '<p class="ans">' + esc(t('stuAns')) + ': <b>' + (given ? esc(given) : esc(t('none'))) + '</b></p>') + right + '</div>';
       }).join('');
@@ -747,7 +754,7 @@
         body = d.pending.length ? d.pending.map(function (p, i) {
           var tx = split2(p.question);
           return '<div class="card"><div class="qnum"><span>' + esc(p.name) + ' · ' + esc(classLabel(p.grade, p.track)) + (p.className ? ' · ' + esc(p.className) : '') + '</span><span>' + esc(p.exercise) + '</span></div>' +
-            '<p class="qtext" style="font-size:15px">' + mx(tx[0]) + '</p>' + (p.type === 'draw' && p.answer ? NGTS_DRAW.picture(p.answer, p.grid) : '<div class="answerbox">' + esc(p.answer || t('none')) + '</div>') +
+            '<p class="qtext" style="font-size:15px">' + qhtml(p.question) + '</p>' + (p.type === 'draw' && p.answer ? NGTS_DRAW.picture(p.answer, p.grid) : '<div class="answerbox">' + esc(p.answer || t('none')) + '</div>') +
             (p.guide ? '<p class="ans muted">' + esc(t('guide')) + ': ' + esc(p.guide) + '</p>' : '') +
             '<div class="gradebox"><input type="text" inputmode="decimal" id="g' + i + '" placeholder="0–' + p.max + '"><span class="muted">/ ' + p.max + '</span>' +
             '<button class="btn" data-g="' + i + '">' + esc(t('save')) + '</button></div>' +

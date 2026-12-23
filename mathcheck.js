@@ -205,6 +205,7 @@ function mathRadOk_(given) {
  *   (2, 3) ; (−1, 4)        two points
  *   y = 2x + 1              a line (a line or a segment on it counts)
  *   (x − 1)² + y² = 4       a circle
+ *   y² = 8x , x²/25 + y²/9 = 1 , x²/16 − y²/9 = 1   a parabola, ellipse or hyperbola drawn with the conic tools
  * The drawing (JSON from the website) must hold exactly these shapes; pen and shading strokes are ignored. */
 function mathPlotEqual_(given, expected) {
   var shapes;
@@ -220,6 +221,16 @@ function mathPlotEqual_(given, expected) {
     else if ((s.t === 'c' || s.t === 'e') && num(s.a) && num(s.b)) {
       var r = Math.sqrt(Math.pow(s.b[0] - s.a[0], 2) + Math.pow(s.b[1] - s.a[1], 2));
       if (r > 0) mine.push({ k: 'c', pts: [[s.a[0] + r, s.a[1]], [s.a[0] - r, s.a[1]], [s.a[0], s.a[1] + r], [s.a[0], s.a[1] - r], [s.a[0] + r * 0.6, s.a[1] + r * 0.8]] });
+    } else if (/^(pv|ph|el|hx|hy)$/.test(s.t) && num(s.a) && num(s.b)) {
+      var h = s.a[0], kk = s.a[1], wx = Math.abs(s.b[0] - h), wy = Math.abs(s.b[1] - kk), cp = [];
+      if (s.t === 'pv') { if (!wx) return false; var A = (s.b[1] - kk) / (wx * wx); [-2, -1, -0.5, 0, 1, 3].forEach(function (t) { cp.push([h + t, kk + A * t * t]); }); }
+      else if (s.t === 'ph') { if (!wy) return false; var B = (s.b[0] - h) / (wy * wy); [-2, -1, -0.5, 0, 1, 3].forEach(function (t) { cp.push([h + B * t * t, kk + t]); }); }
+      else { if (!wx || !wy) return false;
+        if (s.t === 'el') cp = [[h + wx, kk], [h - wx, kk], [h, kk + wy], [h, kk - wy], [h + wx * 0.6, kk + wy * 0.8], [h - wx * 0.8, kk - wy * 0.6]];
+        else [-1.3, -0.4, 0, 0.7, 1.6].forEach(function (t) { var ch = (Math.exp(t) + Math.exp(-t)) / 2, sh = (Math.exp(t) - Math.exp(-t)) / 2;
+          if (s.t === 'hx') { cp.push([h + wx * ch, kk + wy * sh]); cp.push([h - wx * ch, kk - wy * sh]); } else { cp.push([h + wx * sh, kk + wy * ch]); cp.push([h - wx * sh, kk - wy * ch]); } });
+      }
+      mine.push({ k: 'c', pts: cp });
     } else return false;
   }
   var keys = String(expected || '').split(';').map(function (x) { return x.trim(); }).filter(String);
@@ -242,7 +253,7 @@ function mathPlotEqual_(given, expected) {
         } catch (e2) { return false; }
       } else {
         if (m.k === 'p' || (curved ? m.k !== 'c' : m.k !== 'l')) continue;
-        var ok = m.pts.every(function (p) { var v = mathEval_(f, { x: p[0], y: p[1] }); return isFinite(v) && Math.abs(v) < 1e-6; });
+        var ok = m.pts.every(function (p) { var v = mathEval_(f, { x: p[0], y: p[1] }); return isFinite(v) && Math.abs(v) < 1e-6 * (1 + Math.abs(p[0]) + Math.abs(p[1])) * (1 + Math.abs(p[0]) + Math.abs(p[1])); });
         if (ok) found = j;
       }
     }

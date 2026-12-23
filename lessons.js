@@ -609,3 +609,15 @@ window.NGTS_CHAPTERS = [
     if (add) c.lessons[c.lessons.length - 1].practice.push(add);
   });
 })();
+
+/* ---------- Grade 12 conics: drawing sets and graph reading ---------- */
+(function () {
+  var add = {
+    'M12S-C2': [['M12S-C2-L1B'], ['M12S-C2-L2B'], ['M12S-C2-L3B', 'M12S-C2-L4B']],
+    'M12H-C2': [['M12H-C2-L1B'], ['M12H-C2-L2B'], ['M12H-C2-L3B', 'M12H-C2-L4B']]
+  };
+  window.NGTS_CHAPTERS.forEach(function (c) {
+    var a = add[c.id]; if (!a) return;
+    c.lessons.forEach(function (l, i) { if (a[i]) l.practice = l.practice.concat(a[i]); });
+  });
+})();
