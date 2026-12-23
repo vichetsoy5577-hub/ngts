@@ -286,3 +286,10 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .hero .hero-logo { display: block; margin: 0 auto 8px; }
 .hero .badge-logo { display: flex; }
 .btn.sm { padding: 6px 12px; font-size: 13px; min-height: 0; white-space: nowrap; }
+/* math display */
+.m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 3px 0 1px; }
+.m-lim .m-sub { font-size: .68em; white-space: nowrap; }
+.m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; margin: 2px 2px; white-space: nowrap; }
+.m-frac > span { padding: 0 3px; }
+.m-frac > .m-num { border-bottom: 1.5px solid currentColor; }
+.m-frac .m-frac { font-size: .92em; }

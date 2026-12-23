@@ -107,6 +107,39 @@
 
   function t(k, n) { var s = (T[lang][k] || T.en[k] || k); return n == null ? s : s.replace('{n}', n); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* Math display: "lim (x→a)" gets x→a under lim, and (A)/(B) shows as a stacked fraction. Input is plain text; output is escaped HTML. */
+  var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣ′″';
+  var TOK = /[0-9A-Za-zα-ωπ.√′″⁰¹²³⁴⁵⁶⁷⁸⁹ⁿˣ]/;
+  function mClose(str, i) { var o = str[i], c = o === '(' ? ')' : ']', d = 0; for (var k = i; k < str.length; k++) { if (str[k] === o) d++; else if (str[k] === c && --d === 0) return k; } return -1; }
+  function mOpen(str, i) { var c = str[i], o = c === ')' ? '(' : '[', d = 0; for (var k = i; k >= 0; k--) { if (str[k] === c) d++; else if (str[k] === o && --d === 0) return k; } return -1; }
+  function mSide(x) { /* strip one pair of outer brackets when they wrap the whole side */
+    if ((x[0] === '(' || x[0] === '[') && mClose(x, 0) === x.length - 1) return x.slice(1, -1);
+    return x;
+  }
+  function mx(str) {
+    str = String(str == null ? '' : str);
+    for (var i = 0; i < str.length; i++) {
+      if (str[i] !== '/' || str[i - 1] === ' ' || str[i + 1] === ' ') continue;
+      /* numerator, going back */
+      var a = i - 1, grouped = false;
+      while (a >= 0 && SUP.indexOf(str[a]) >= 0) a--;
+      if (str[a] === ')' || str[a] === ']') { var op = mOpen(str, a); if (op < 0) continue; a = op; grouped = true; while (a > 0 && /[A-Za-z√]/.test(str[a - 1])) a--; }
+      else { while (a > 0 && TOK.test(str[a - 1])) a--; if (!TOK.test(str[a] || '')) continue; }
+      var fw = /(?:^|[^A-Za-z])((?:sin|cos|tan|cot|ln|log)(?:²|³)? )$/.exec(str.slice(0, a)); if (fw) a -= fw[1].length;
+      /* denominator, going forward */
+      var b = i + 1;
+      while (b < str.length && /[A-Za-z√]/.test(str[b]) && (str[b + 1] === '(' || /[A-Za-z√]/.test(str[b + 1] || ''))) { if (str[b + 1] === '(') { b++; break; } b++; }
+      if (str[b] === '(' || str[b] === '[') { var cl = mClose(str, b); if (cl < 0) continue; b = cl + 1; grouped = true; }
+      else { if (!TOK.test(str[b] || '')) continue; while (b < str.length && TOK.test(str[b])) b++;
+        if (/^(?:sin|cos|tan|cot|ln|log)(?:²|³)?$/.test(str.slice(i + 1, b)) && str[b] === ' ' && TOK.test(str[b + 1] || '')) { b++; while (b < str.length && TOK.test(str[b])) b++; } }
+      while (b < str.length && SUP.indexOf(str[b]) >= 0) b++;
+      var num = str.slice(a, i), den = str.slice(i + 1, b);
+      if (!grouped && num.indexOf('√') < 0 && den.indexOf('√') < 0) continue;
+      return mx(str.slice(0, a)) + '<span class="m-frac"><span class="m-num">' + mx(mSide(num)) + '</span><span class="m-den">' + mx(mSide(den)) + '</span></span>' + mx(str.slice(b));
+    }
+    return esc(str).replace(/lim\s*\(([^()]*?→[^()]*?)\)/g, '<span class="m-lim">lim<span class="m-sub">$1</span></span>');
+  }
   function split2(s) { var p = String(s || '').split(' || '); return [p[0], '']; }
   function title(ex) { return [ex.title_km || ex.title_en, '']; }
   function subjName(s) { return (SUBJ[s] || { km: s, en: s })[lang]; }
@@ -449,7 +482,7 @@
         if (q.type === 'choice') {
           inner = '<div class="opts">' + q.options.map(function (o, j) {
             return '<button type="button" class="opt' + (answers[q.n] === o ? ' on' : '') + '" data-n="' + q.n + '" data-v="' + esc(o) + '"><span class="l">' +
-              String.fromCharCode(65 + j) + '</span><span>' + esc(o) + '</span></button>';
+              String.fromCharCode(65 + j) + '</span><span>' + mx(o) + '</span></button>';
           }).join('') + '</div>';
         } else if (q.type === 'draw' || q.type === 'plot') {
           inner = NGTS_DRAW.editorHtml(q.n, q.type) + '<div class="hint">' + esc(t(q.type === 'plot' ? 'plotHint' : 'drawHint')) + '</div>';
@@ -465,7 +498,7 @@
           inner = '<input type="text" data-n="' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
         }
         return '<div class="card q" id="q' + q.n + '"><div class="qnum"><span>' + esc(t('q')) + ' ' + kmNum(i + 1) + '/' + kmNum(qs.length) + '</span><span>' +
-          kmNum(q.points) + ' ' + esc(q.points === 1 ? t('pt') : t('pts')) + '</span></div><p class="qtext">' + esc(tx[0]) + '</p>' +
+          kmNum(q.points) + ' ' + esc(q.points === 1 ? t('pt') : t('pts')) + '</span></div><p class="qtext">' + mx(tx[0]) + '</p>' +
           (tx[1] ? '<p class="qtext2">' + esc(tx[1]) + '</p>' : '') + inner + '</div>';
       }).join('');
 
@@ -541,7 +574,7 @@
       else { cls = 'bad'; tag = t('wrong'); }
       var given = String(answers[q.n] || '').trim();
       return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span class="tag ' + cls + '">' + esc(tag) + '</span></div>' +
-        '<p class="qtext" style="font-size:15px">' + esc(tx[0]) + '</p>' +
+        '<p class="qtext" style="font-size:15px">' + mx(tx[0]) + '</p>' +
         (q.type === 'draw' || q.type === 'plot' ? '<p class="ans">' + esc(t('yourAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, q.options) : ' <b>' + esc(t('none')) + '</b></p>') :
         '<p class="ans">' + esc(t('yourAns')) + ': <b>' + (given ? esc(given) : esc(t('none'))) + '</b></p>') +
         (r.correct === false && r.answer ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + esc(r.answer) + '</b></p>' : '') + '</div>';
@@ -564,14 +597,14 @@
   }
   function two(s, cls) {
     var x = split2(s);
-    return esc(x[0]) + (x[1] ? '<span class="l2' + (cls ? ' ' + cls : '') + '">' + esc(x[1]) + '</span>' : '');
+    return mx(x[0]) + (x[1] ? '<span class="l2' + (cls ? ' ' + cls : '') + '">' + esc(x[1]) + '</span>' : '');
   }
   function block(b, k) {
     if (b.p) return '<p class="lp">' + two(b.p) + '</p>';
     if (b.def) return '<div class="box def"><div class="bl">' + esc(t('def')) + '</div><p>' + two(b.def) + '</p></div>';
     if (b.rule) return '<div class="box rule"><div class="bl">' + esc(t('rule')) + '</div><p>' + two(b.rule) + '</p></div>';
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
-    if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + esc(f) + '</div>'; }).join('') + '</div>';
+    if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
     if (b.ex) return '<div class="box ex"><div class="bl">' + esc(t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +
       '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' +
       b.sol.map(function (line) { return '<div class="fx">' + two(line) + '</div>'; }).join('') + '</div></div>';
@@ -669,7 +702,7 @@
           : (a.correct ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + esc(a.correct) + '</b></p>' : '');
         if (pic) right = '';
         return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span><span class="muted">' + (a.points === null ? '…' : kmNum(a.points)) + ' / ' + kmNum(a.max) + '</span> <span class="tag ' + cls + '">' + esc(tag) + '</span></span></div>' +
-          '<p class="qtext" style="font-size:15px">' + esc(split2(a.question)[0]) + '</p>' +
+          '<p class="qtext" style="font-size:15px">' + mx(split2(a.question)[0]) + '</p>' +
           (pic ? '<p class="ans">' + esc(t('stuAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, a.options) : ' <b>' + esc(t('none')) + '</b></p>')
                : '<p class="ans">' + esc(t('stuAns')) + ': <b>' + (given ? esc(given) : esc(t('none'))) + '</b></p>') + right + '</div>';
       }).join('');
@@ -714,7 +747,7 @@
         body = d.pending.length ? d.pending.map(function (p, i) {
           var tx = split2(p.question);
           return '<div class="card"><div class="qnum"><span>' + esc(p.name) + ' · ' + esc(classLabel(p.grade, p.track)) + (p.className ? ' · ' + esc(p.className) : '') + '</span><span>' + esc(p.exercise) + '</span></div>' +
-            '<p class="qtext" style="font-size:15px">' + esc(tx[0]) + '</p>' + (p.type === 'draw' && p.answer ? NGTS_DRAW.picture(p.answer, p.grid) : '<div class="answerbox">' + esc(p.answer || t('none')) + '</div>') +
+            '<p class="qtext" style="font-size:15px">' + mx(tx[0]) + '</p>' + (p.type === 'draw' && p.answer ? NGTS_DRAW.picture(p.answer, p.grid) : '<div class="answerbox">' + esc(p.answer || t('none')) + '</div>') +
             (p.guide ? '<p class="ans muted">' + esc(t('guide')) + ': ' + esc(p.guide) + '</p>' : '') +
             '<div class="gradebox"><input type="text" inputmode="decimal" id="g' + i + '" placeholder="0–' + p.max + '"><span class="muted">/ ' + p.max + '</span>' +
             '<button class="btn" data-g="' + i + '">' + esc(t('save')) + '</button></div>' +
