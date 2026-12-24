@@ -1,6 +1,8 @@
 /* Small moving pictures inside a lesson.
  * {lab: 'circle'}   angle on the unit circle with its sin, cos and tan
- * {lab: 'move:t'}   a triangle and its image: t translation, s reflection, r rotation about O, h dilation with centre O */
+ * {lab: 'move:t'}   a triangle and its image: t translation, s reflection, r rotation about O, h dilation with centre O
+ * {lab: 'line'}     the line y = ax + b with sliders for a and b
+ * {lab: 'centers'}  the special lines of a triangle and the point where they meet */
 (function () {
   'use strict';
   var EXACT = {
@@ -77,5 +79,70 @@
     draw();
   }
 
-  window.NGTS_LAB = { bind: function (el, mx) { var n = el.dataset.lab; if (n === 'circle') circle(el, mx); else move(el, mx, n.split(':')[1]); } };
+  function line(el, mx) {
+    var V = { a: 1, b: 2 };
+    el.innerHTML = '<div class="labt">សាកល្បង ៖ អូសដើម្បីប្តូរ a និង b ក្នុង y = ax + b</div><div class="labp"></div>' + slider('a', 'a', -4, 4, 0.5, V.a) + slider('b', 'b', -5, 5, 1, V.b) + '<div class="labr"></div>';
+    function term() {
+      var a = V.a === 1 ? 'x' : V.a === -1 ? '−x' : V.a ? num(V.a) + 'x' : '';
+      return !a ? num(V.b) : a + (V.b ? (V.b < 0 ? ' − ' : ' + ') + Math.abs(V.b) : '');
+    }
+    function draw() {
+      var sh = [{ t: 'l', a: [0, V.b], b: [1, V.a + V.b] }, { t: 'q', a: [0, V.b] }], root = V.a ? -V.b / V.a : null;
+      if (root !== null && Math.abs(root) <= 6) sh.push({ t: 'q', a: [root, 0] });
+      el.querySelector('.labp').innerHTML = window.NGTS_DRAW.picture(JSON.stringify({ v: 1, s: sh }), '-6 6 -6 6');
+      [].forEach.call(el.querySelectorAll('[data-v]'), function (b) { b.textContent = num(V[b.dataset.v]); });
+      el.querySelector('.labr').innerHTML = '<div>' + mx('y = ' + term()) + '</div><div>' + (V.a > 0 ? 'បន្ទាត់ឡើង' : V.a < 0 ? 'បន្ទាត់ចុះ' : 'បន្ទាត់ដេក') + '</div><div>' + mx('កាត់ Oy ត្រង់ (0, ' + num(V.b) + ')') + '</div>' +
+        (root === null ? '' : '<div>' + mx('កាត់ Ox ត្រង់ ' + pair([root, 0])) + '</div>');
+    }
+    [].forEach.call(el.querySelectorAll('input'), function (i) { i.oninput = function () { V[i.dataset.k] = +i.value; draw(); }; });
+    draw();
+  }
+
+  var CENTERS = [
+    ['មេដ្យាទ័រ', 'O', 'O ជាផ្ចិតរង្វង់ចារឹកក្រៅ ៖ OA = OB = OC'],
+    ['កន្លះបន្ទាត់ពុះ', 'I', 'I ជាផ្ចិតរង្វង់ចារឹកក្នុង ៖ ចម្ងាយស្មើគ្នាពីជ្រុងទាំងបី'],
+    ['មេដ្យាន', 'G', 'G ជាទីប្រជុំទម្ងន់ ៖ AG = 2GM'],
+    ['កម្ពស់', 'H', 'H ជាអរតូសង់']
+  ];
+  function centers(el, mx) {
+    var x = 110, y = 60, pick = 0, B = [60, 200], C = [250, 200];
+    el.innerHTML = '<div class="labt">សាកល្បង ៖ ជ្រើសបន្ទាត់ រួចចុច ឬអូសក្នុងរូបដើម្បីប្តូរកំពូល A</div>' + chips(CENTERS) + '<svg class="labsvg" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" style="touch-action:pan-y"></svg><div class="labr"></div>';
+    var svg = el.querySelector('svg'), down = false;
+    function dist(p, q) { return Math.sqrt(Math.pow(p[0] - q[0], 2) + Math.pow(p[1] - q[1], 2)); }
+    function foot(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], k = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy); return [a[0] + dx * k, a[1] + dy * k]; }
+    function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+    function seg(p, q, cls) { return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" class="' + cls + '"/>'; }
+    function long(p, q) { var l = dist(p, q) || 1, u = [(q[0] - p[0]) / l * 500, (q[1] - p[1]) / l * 500]; return [[p[0] - u[0], p[1] - u[1]], [p[0] + u[0], p[1] + u[1]]]; }
+    function draw() {
+      var A = [x, y], T3 = [A, B, C], a = dist(B, C), b = dist(A, C), c = dist(A, B), s = a + b + c;
+      var g = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], i = [(a * A[0] + b * B[0] + c * C[0]) / s, (a * A[1] + b * B[1] + c * C[1]) / s];
+      var ox = (B[0] + C[0]) / 2, oy = (Math.pow(A[0] - ox, 2) - Math.pow(B[0] - ox, 2) + A[1] * A[1] - B[1] * B[1]) / (2 * (A[1] - B[1])), o = [ox, oy], h = [3 * g[0] - 2 * o[0], 3 * g[1] - 2 * o[1]];
+      var p = [o, i, g, h][pick], out = '<polygon points="' + T3.map(function (v) { return v.join(','); }).join(' ') + '" class="gx-f"/>';
+      T3.forEach(function (v, k) {
+        var q = T3[(k + 1) % 3], r = T3[(k + 2) % 3], m = mid(q, r), f = foot(v, q, r), L;
+        if (pick === 0) { L = dist(m, o) < 1 ? long(m, [m[0] - (r[1] - q[1]), m[1] + (r[0] - q[0])]) : long(m, o); out += seg(L[0], L[1], 'lab-c'); }
+        if (pick === 1) { L = long(v, i); out += seg(v, L[1], 'lab-c'); }
+        if (pick === 2) out += seg(v, m, 'lab-c') + '<circle cx="' + m[0].toFixed(1) + '" cy="' + m[1].toFixed(1) + '" r="3" class="gx-d"/>';
+        if (pick === 3) { L = long(v, f); out += dist(v, f) < 1 ? '' : seg(L[0], L[1], 'lab-c'); }
+      });
+      if (pick < 2) out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (pick ? dist(p, foot(p, B, C)) : dist(p, A)).toFixed(1) + '" class="lab-s" fill="none"/>';
+      out += '<polygon points="' + T3.map(function (v) { return v.join(','); }).join(' ') + '" class="gx-l" fill="none"/>' + '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" class="gx-d"/>';
+      out += [[A, 'A', 0, -9], [B, 'B', -10, 12], [C, 'C', 10, 12], [p, CENTERS[pick][1], 11, -7]].map(function (t) { return '<text x="' + (t[0][0] + t[2]).toFixed(1) + '" y="' + (t[0][1] + t[3]).toFixed(1) + '" text-anchor="middle" class="gx-p">' + t[1] + '</text>'; }).join('');
+      svg.innerHTML = out + '<circle cx="' + x + '" cy="' + y + '" r="7" class="lab-h"/>';
+      el.querySelector('.labr').innerHTML = '<div>' + mx(CENTERS[pick][2]) + '</div>';
+    }
+    function at(e) {
+      var r = svg.getBoundingClientRect();
+      x = Math.round(Math.min(290, Math.max(30, (e.clientX - r.left) / r.width * 320))); y = Math.round(Math.min(150, Math.max(25, (e.clientY - r.top) / r.height * 260))); draw();
+    }
+    svg.addEventListener('pointerdown', function (e) { down = true; at(e); });
+    svg.addEventListener('pointermove', function (e) { if (down) at(e); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { svg.addEventListener(n, function () { down = false; }); });
+    [].forEach.call(el.querySelectorAll('[data-c]'), function (b) {
+      b.onclick = function () { pick = +b.dataset.c; [].forEach.call(el.querySelectorAll('[data-c]'), function (q) { q.classList.toggle('on', q === b); }); draw(); };
+    });
+    draw();
+  }
+
+  window.NGTS_LAB = { bind: function (el, mx) { var n = el.dataset.lab; if (n === 'circle') circle(el, mx); else if (n === 'line') line(el, mx); else if (n === 'centers') centers(el, mx); else move(el, mx, n.split(':')[1]); } };
 })();

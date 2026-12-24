@@ -437,3 +437,4 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 .labr { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; margin: 8px 0 2px; }
 .lab-s { stroke: #c2541d; stroke-width: 3; fill: none; } .lab-c { stroke: #2a8a4a; stroke-width: 3; fill: none; }
 .lab-si { color: #c2541d; } .lab-ci { color: #2a8a4a; }
+.lab-h { fill: rgba(194, 84, 29, 0.25); stroke: #c2541d; stroke-width: 2; }
