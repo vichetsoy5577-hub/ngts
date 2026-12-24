@@ -652,6 +652,7 @@
     if (b.balls) return CHEM.balls(b.balls);
     if (b.ph) return CHEM.ph();
     if (b.geo) return '<div class="fig">' + NGTS_DRAW.geo(b.geo) + '</div>';
+    if (b.lab) return '<div class="lab" data-lab="' + esc(b.lab) + '"></div>';
     if (b.fig) return '<div class="fig">' + NGTS_DRAW.picture(b.fig[1], b.fig[0]) + '</div>';
     if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
     if (b.ex) return '<div class="box ex"><div class="bl">' + esc(t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +
@@ -671,6 +672,7 @@
       '<h1>' + esc(l.label || (t('lesson') + ' ' + kmNum(l.n))) + ' · ' + esc(lt[0]) + '</h1>' + (lt[1] ? '<div class="t2">' + esc(lt[1]) + '</div>' : '') + '</div>' +
       '<div class="card"><h2>' + esc(t('goals')) + '</h2><ol class="goals">' + l.goals.map(function (g) { return '<li>' + two(g) + '</li>'; }).join('') + '</ol></div>' +
       body + '<div class="card center"><h2>' + esc(t('nowPractice')) + '</h2><div class="exlist" id="prac"><div class="spinner"></div></div></div>');
+    [].forEach.call($app.querySelectorAll('[data-lab]'), function (el) { NGTS_LAB.bind(el, mx); });
     [].forEach.call($app.querySelectorAll('[data-sol]'), function (b) {
       b.onclick = function () {
         var box = document.getElementById('sol' + b.dataset.sol);

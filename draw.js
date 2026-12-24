@@ -49,6 +49,16 @@
   }
   function dot(g, p, cls) { return '<circle cx="' + sx(g, p[0]) + '" cy="' + sy(g, p[1]) + '" r="4" class="' + (cls || 'dg-p') + '"/>'; }
   function label(g, p) { return '<text x="' + (sx(g, p[0]) + 6) + '" y="' + (sy(g, p[1]) - 6) + '" class="dg-c">(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')</text>'; }
+  /* An arrow from a to b in picture units, as path data. */
+  function arrow(a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1, u = [dx / l * 10, dy / l * 10];
+    function at(p, q) { return p.toFixed(1) + ' ' + q.toFixed(1); }
+    return 'M' + at(a[0], a[1]) + ' L' + at(b[0], b[1]) + ' M' + at(b[0] - u[0] - u[1] * 0.45, b[1] - u[1] + u[0] * 0.45) + ' L' + at(b[0], b[1]) + ' L' + at(b[0] - u[0] + u[1] * 0.45, b[1] - u[1] - u[0] * 0.45);
+  }
+  function vecName(x, y, n) {
+    var w = String(n).length * 4.5;
+    return '<text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" class="dg-vn">' + escT(n) + '</text><path d="' + arrow([x - w, y - 9], [x + w + 2, y - 9]).replace(/ M.*/, '') + ' m-3.5 -2.5 l3.5 2.5 l-3.5 2.5" class="dg-vb"/>';
+  }
   function points(g, P) { return P.map(function (p) { return sx(g, p[0]).toFixed(1) + ',' + sy(g, p[1]).toFixed(1); }).join(' '); }
   function curve(e, from, to, n) {
     n = n || 80;
@@ -91,6 +101,19 @@
     }
     /* Ready-made figures only: {t:'y', e:'4-x^2'} is a curve, {t:'a', e:[top, bottom], x:[from, to]} shades between two curves */
     if (s.t === 'q') return dot(g, s.a);
+    /* {t:'v', a, b, n:'u'} is a vector with its name, {t:'g', pts, n:'ABC', i:1} a polygon with its corner letters (i: it is an image) */
+    if (s.t === 'v' && s.a && s.b) {
+      var va = [sx(g, s.a[0]), sy(g, s.a[1])], vb = [sx(g, s.b[0]), sy(g, s.b[1])], up = va[0] === vb[0] ? 0 : 1;
+      return '<path d="' + arrow(va, vb) + '" class="dg-v"/>' + (s.n ? vecName((va[0] + vb[0]) / 2 + (up ? 0 : 14), (va[1] + vb[1]) / 2 - (up ? 12 : 0), s.n) : '');
+    }
+    if (s.t === 'g' && s.pts && s.pts.length) {
+      var gc = [0, 0], gn = String(s.n || '').match(/[A-Z][′″]*/g) || [];
+      s.pts.forEach(function (p) { gc[0] += sx(g, p[0]) / s.pts.length; gc[1] += sy(g, p[1]) / s.pts.length; });
+      return '<polygon points="' + points(g, s.pts) + '" class="dg-g' + (s.i ? ' img' : '') + '"/>' + s.pts.map(function (p, i) {
+        var dx = sx(g, p[0]) - gc[0], dy = sy(g, p[1]) - gc[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
+        return gn[i] ? '<text x="' + (sx(g, p[0]) + dx / l * 13).toFixed(1) + '" y="' + (sy(g, p[1]) + dy / l * 13 + 4).toFixed(1) + '" text-anchor="middle" class="dg-gn' + (s.i ? ' img' : '') + '">' + gn[i] + '</text>' : '';
+      }).join('');
+    }
     if (s.t === 'y') {
       /* one line for each branch: it stops where the curve leaves the picture or has no value */
       var runs = [[]], lo = g.y0 - 2, hi = g.y1 + 2;
@@ -126,6 +149,7 @@
    *   A @O 3 40      on the circle with centre O, radius 3, at 40 degrees
    *   M =AB 0.5      on AB, half of the way from A     H _A BC     foot of the perpendicular from A to BC
    *   ABCA           line through the points           AB~         the same, dashed
+   *   AB>            a vector (arrow at B)
    *   f ABC          light fill                        c O 3       circle       q A B     dots
    *   e 0 0 3 1      ellipse (e~ dashed back half)     k 2 4 5     bar from x = 2 to x = 4, height 5
    *   r BAC          right angle at A                  a BAC 30°   angle at A with its size
@@ -148,7 +172,7 @@
         } else P[m[1]] = [n[0], n[1]];
         if (m[2]) hide[m[1]] = 1;
         see(P[m[1]][0], P[m[1]][1]);
-      } else if (/^([A-Z]′?){2,}~?$/.test(k)) shapes.push({ k: 'path', p: names(k), d: /~$/.test(k) });
+      } else if (/^([A-Z]′?){2,}[~>]?$/.test(k)) shapes.push({ k: 'path', p: names(k), d: /~$/.test(k), v: /[>]$/.test(k) });
       else {
         shapes.push({ k: k, v: v, n: n, text: part.trim().slice(k.length).trim() });
         if (k === 'c' && P[v[0]]) { a = P[v[0]]; see(a[0] - n[1], a[1] - n[1]); see(a[0] + n[1], a[1] + n[1]); }
@@ -175,7 +199,8 @@
     shapes.forEach(function (s) {
       var a, b, c, u, v, p, m;
       if (s.k === 'path') {
-        lines += '<polyline points="' + s.p.map(function (n) { return S(P[n]).map(f1).join(','); }).join(' ') + '" class="gx-l' + (s.d ? ' dash' : '') + '"/>';
+        if (s.v) lines += '<path d="' + arrow(S(P[s.p[0]]), S(P[s.p[s.p.length - 1]])) + '" class="gx-l"/>';
+        else lines += '<polyline points="' + s.p.map(function (n) { return S(P[n]).map(f1).join(','); }).join(' ') + '" class="gx-l' + (s.d ? ' dash' : '') + '"/>';
         s.p.forEach(function (n, i) { if (i) { edges[n] = (edges[n] || []).concat(s.p[i - 1]); edges[s.p[i - 1]] = (edges[s.p[i - 1]] || []).concat(n); } });
       }
       if (s.k === 'f') under += '<polygon points="' + names(s.v[0]).map(function (n) { return S(P[n]).map(f1).join(','); }).join(' ') + '" class="gx-f"/>';
