@@ -114,8 +114,32 @@
   function ansHtml(q, given) {
     return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, given)) || (q.type === 'long' ? esc(given) : mx(given));
   }
+  function dataTable(rows) {
+    return '<div class="tabwrap"><table class="dt">' + rows.map(function (r) {
+      return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + mx(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>';
+    }).join('') + '</table></div>';
+  }
+  /* Variation table. x: points; s: signs and what stands at each inner point ('0', '||' or ''); f: values, '^' high or 'v' low.
+   * At a double bar f is [left, right]; null means the function has no value on that side. */
+  function varTable(v) {
+    var up = '<svg viewBox="0 0 56 72" aria-label="កើន"><path d="M5 66 L50 7 M50 7 L48.5 17 M50 7 L41 11.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+    var down = '<svg viewBox="0 0 56 72" aria-label="ចុះ"><path d="M5 6 L50 65 M50 65 L48.5 55 M50 65 L41 60.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+    var n = v.x.length, r1 = '', r2 = '', r3 = '';
+    function val(c, bar) { return '<td class="' + (c ? (c[0] === '^' ? 'hi' : 'lo') : '') + bar + '">' + (c ? mx(c.slice(1)) : '') + '</td>'; }
+    v.x.forEach(function (x, i) {
+      var f = v.f[i], split = Array.isArray(f);
+      r1 += '<td colspan="2">' + mx(x) + '</td>';
+      if (split) { r2 += '<td></td><td class="br"></td>'; r3 += val(f[0], ' bl0') + val(f[1], ' br'); }
+      else { r2 += '<td colspan="2">' + (i && i < n - 1 ? mx(v.s[2 * i - 1]) : '') + '</td>'; r3 += val(f, '').replace('<td', '<td colspan="2"'); }
+      if (i < n - 1) { r1 += '<td class="gap"></td>'; r2 += '<td class="gap">' + v.s[2 * i] + '</td>'; r3 += '<td class="gap">' + (v.s[2 * i] === '+' ? up : down) + '</td>'; }
+    });
+    var name = v.name || 'f';
+    return '<div class="tabwrap"><table class="vt"><tr><th>' + mx('x') + '</th>' + r1 + '</tr><tr><th>' + mx(name + '′(x)') + '</th>' + r2 + '</tr><tr class="fr"><th>' + mx(name + '(x)') + '</th>' + r3 + '</tr></table></div>';
+  }
   /* A question may end with ⟪fig GRID|DRAWING-JSON⟫: a graph shown with the question. */
   function figSplit(text) {
+    var d = /\s*⟪tab ([^⟫]*)⟫\s*$/.exec(String(text || '')); /* ⟪tab x, 1, 2 ; y, 3, 5⟫: a small data table */
+    if (d) return [String(text).slice(0, d.index), dataTable(d[1].split(';').map(function (r) { return r.split(',').map(function (c) { return c.trim(); }); }))];
     var m = /\s*⟪fig ([^|⟫]*)\|([^⟫]*)⟫\s*$/.exec(String(text || ''));
     if (!m) return [String(text || ''), ''];
     return [String(text).slice(0, m.index), '<div class="fig">' + NGTS_DRAW.picture(m[2], m[1]) + '</div>'];
@@ -473,7 +497,7 @@
           inner = '<textarea data-n="' + q.n + '" placeholder="' + esc(t('writeAns')) + '">' + esc(answers[q.n] || '') + '</textarea><div class="hint">' + esc(t('longHint')) + '</div>';
         } else if (q.type === 'expr' || q.type === 'factor' || q.type === 'eq' || q.type === 'point' || q.type === 'rad') {
           var kl = q.type === 'eq' ? ['x', 'y', '=', '²', '√', '(', ')', '/', '−'] : q.type === 'point' ? ['(', ',', ')', '√', '/', '−'] : ['²', '³', '^', '√', '(', ')', '/', '−'];
-          if (q.type === 'expr') kl = kl.concat(/\+ C\)/.test(q.question) ? ['+', 'C'] : [], /π/.test(q.question) ? ['π'] : []);
+          if (q.type === 'expr') kl = kl.concat(/\+ C\)/.test(q.question) ? ['+', 'C'] : [], /π/.test(q.question) ? ['π'] : [], /a \+ bi/.test(q.question) ? ['+', 'i'] : [], /y′|e\^\(/.test(q.question) ? ['e', 'x', '+', 'C'] : []);
           var hk = { factor: 'factorHint', eq: 'eqHint', point: 'pointHint', rad: 'radHint' }[q.type] || 'mathHint';
           inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
             '<div class="keys">' + kl.map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + (KEYS[k] || k) + '</button>'; }).join('') + '</div>' +
@@ -601,6 +625,8 @@
     if (b.def) return '<div class="box def"><div class="bl">' + esc(t('def')) + '</div><p>' + two(b.def) + '</p></div>';
     if (b.rule) return '<div class="box rule"><div class="bl">' + esc(t('rule')) + '</div><p>' + two(b.rule) + '</p></div>';
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
+    if (b.vt) return varTable(b.vt);
+    if (b.tb) return dataTable(b.tb);
     if (b.fig) return '<div class="fig">' + NGTS_DRAW.picture(b.fig[1], b.fig[0]) + '</div>';
     if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
     if (b.ex) return '<div class="box ex"><div class="bl">' + esc(t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +

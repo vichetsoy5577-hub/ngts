@@ -50,9 +50,10 @@
   function dot(g, p, cls) { return '<circle cx="' + sx(g, p[0]) + '" cy="' + sy(g, p[1]) + '" r="4" class="' + (cls || 'dg-p') + '"/>'; }
   function label(g, p) { return '<text x="' + (sx(g, p[0]) + 6) + '" y="' + (sy(g, p[1]) - 6) + '" class="dg-c">(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')</text>'; }
   function points(g, P) { return P.map(function (p) { return sx(g, p[0]).toFixed(1) + ',' + sy(g, p[1]).toFixed(1); }).join(' '); }
-  function curve(e, from, to) {
+  function curve(e, from, to, n) {
+    n = n || 80;
     var tree = mathParse_(e), P = [], x;
-    for (var i = 0; i <= 80; i++) { x = from + (to - from) * i / 80; P.push([x, mathEval_(tree, { x: x })]); }
+    for (var i = 0; i <= n; i++) { x = from + (to - from) * i / n; P.push([x, mathEval_(tree, { x: x, e: Math.E, l: Math.log(x) })]); } /* l stands for ln x */
     return P;
   }
   function shapeSvg(g, s) {
@@ -89,7 +90,18 @@
       return '';
     }
     /* Ready-made figures only: {t:'y', e:'4-x^2'} is a curve, {t:'a', e:[top, bottom], x:[from, to]} shades between two curves */
-    if (s.t === 'y') return '<polyline points="' + points(g, curve(s.e, g.x0, g.x1).filter(function (p) { return p[1] > g.y0 - 2 && p[1] < g.y1 + 2; })) + '" class="dg-f"/>';
+    if (s.t === 'q') return dot(g, s.a);
+    if (s.t === 'y') {
+      /* one line for each branch: it stops where the curve leaves the picture or has no value */
+      var runs = [[]], lo = g.y0 - 2, hi = g.y1 + 2;
+      curve(s.e, g.x0, g.x1, 400).forEach(function (p, i, all) {
+        var last = runs[runs.length - 1], y = p[1], inside = y > lo && y < hi;
+        var near = [all[i - 1], all[i + 1]].some(function (n) { return n && n[1] > lo && n[1] < hi; });
+        if (inside || (near && isFinite(y))) last.push([p[0], Math.min(Math.max(y, lo), hi)]);
+        if (!inside && last.length) runs.push(last.length > 1 ? [] : [last[0]]);
+      });
+      return runs.filter(function (P) { return P.length > 1; }).map(function (P) { return '<polyline points="' + points(g, P) + '" class="dg-f"/>'; }).join('');
+    }
     if (s.t === 'a') return '<polygon points="' + points(g, curve(s.e[0], s.x[0], s.x[1]).concat(curve(s.e[1], s.x[0], s.x[1]).reverse())) + '" class="dg-a"/>';
     if ((s.t === 'f' || s.t === 'h') && s.pts && s.pts.length) {
       var pts = s.pts.map(function (p) { return sx(g, p[0]).toFixed(1) + ',' + sy(g, p[1]).toFixed(1); });

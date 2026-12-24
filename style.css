@@ -262,6 +262,18 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .dg-s.dash { stroke-dasharray: 7 6; }
 .dg-f { stroke: #22313f; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .dg-a { fill: rgba(27, 150, 226, 0.25); stroke: none; }
+.tabwrap { overflow-x: auto; padding: 1px; margin: 10px 0 14px; }
+.vt, .dt { border-collapse: collapse; font-size: 16px; background: #fff; }
+.dt th, .dt td { border: 1px solid #c9d6e2; padding: 6px 12px; text-align: center; font-weight: 400; } .dt th { background: #f1f6fb; }
+.vt { border: 1.4px solid #22313f; }
+.vt th { font-weight: 400; border-right: 1.4px solid #22313f; padding: 4px 10px; }
+.vt td { padding: 4px 2px; text-align: center; white-space: nowrap; height: 34px; min-width: 14px; }
+.vt tr + tr > * { border-top: 1.4px solid #22313f; }
+.vt .gap { min-width: 44px; }
+.vt .fr td { height: 92px; padding: 5px 2px; } .vt .fr .gap { padding: 0; }
+.vt .hi { vertical-align: top; } .vt .lo { vertical-align: bottom; } .vt .mid { vertical-align: middle; }
+.vt svg { display: block; width: 44px; height: 72px; margin: auto; }
+.vt td.br { border-left: 4px double #22313f; } .vt td.bl0 { padding-right: 6px; } .vt td.br { padding-left: 6px; }
 .dg-h { stroke: rgba(27, 150, 226, 0.28); stroke-width: 22; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 /* letter grades (Cambodian scale) */
@@ -298,6 +310,9 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .m-lim .m-sub { font-size: .7em; white-space: nowrap; }
 .m-is { display: inline-block; font-size: 1.7em; line-height: 1; vertical-align: middle; }
 .m-int { display: inline-flex; flex-direction: column; justify-content: space-between; vertical-align: middle; height: 2.9em; font-size: .7em; line-height: 1.1; margin: 0 2px; white-space: nowrap; }
+.m-vec, .m-bar { position: relative; display: inline-block; line-height: 1.1; padding-top: .24em; }
+.m-vec::before, .m-bar::before { content: ''; position: absolute; left: .02em; right: .02em; top: .14em; border-top: 1.2px solid currentColor; }
+.m-vec::after { content: ''; position: absolute; right: .04em; top: .04em; width: .17em; height: .17em; border: solid currentColor; border-width: 1.2px 1.2px 0 0; transform: rotate(45deg); }
 .m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.25; margin: 3px 2px; white-space: nowrap; font-size: .94em; }
 .m-frac > span { padding: 1px 4px; }
 .m-frac > .m-num { align-self: stretch; text-align: center; border-bottom: 1.4px solid currentColor; }
@@ -320,3 +335,4 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .dg-asy { stroke: #8aa4bd; stroke-width: 1.3; stroke-dasharray: 5 5; }
 .dg-b { white-space: nowrap; }
 .fig { margin: 6px 0 12px; max-width: 320px; }
+@media (max-width: 400px) { .box.formula .fx { font-size: 16px; } }

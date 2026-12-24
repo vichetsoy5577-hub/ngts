@@ -71,9 +71,10 @@
       var p = a.e, sp = '';
       if (s[p] === '(' || s[p] === '|') { var g = atom(s, p); if (g) return { h: a.h + g.h, e: g.e, k: 'fn' }; }
       if (s[p] === ' ') { sp = '\u00a0'; p++; }
-      var arg = chain(s, p, /^[0-9a-zαβπ√]/);
+      var arg = chain(s, p, /^[0-9a-zα-ω√]/);
       return arg ? { h: a.h + (sp || '\u2009') + arg.h, e: arg.e, k: 'fn' } : a;
     }
+    if ((m = /^(vec|bar)\(([^()]+)\)/.exec(r))) return power(s, { h: '<span class="m-' + m[1] + '">' + run(m[2]) + '</span>', e: i + m[0].length, k: 'let', w: m[2] }); /* vec(AB), bar(z) */
     if ((m = /^[A-Za-z]+/.exec(r))) {
       var w = m[0], f = /(?:sin|cos|tan|cot|ln|log)$/.exec(w);
       if (f && f.index && w.length - f[0].length < 3) w = w.slice(0, f.index); /* xcos x */
@@ -87,7 +88,10 @@
     var m, g;
     for (;;) {
       var r = s.slice(a.e);
-      if ((m = /^[₀-₄]+/.exec(r))) { a.h += '<sub>' + m[0].replace(/./g, function (c) { return SUBS[c]; }) + '</sub>'; a.e += m[0].length; }
+      if ((m = /^_([A-Za-z])(?![A-Za-z])/.exec(r))) { a.h += '<sub>' + letters(m[1]) + '</sub>'; a.e += 2; } /* x_B */
+      else if (/^![^=]|^!$/.test(r) && a.k !== 'fn') { a.h += '!'; a.e++; }
+      else if ((m = /^ᵢ/.exec(r))) { a.h += '<sub>' + letters('i') + '</sub>'; a.e++; }
+      else if ((m = /^[₀-₄]+/.exec(r))) { a.h += '<sub>' + m[0].replace(/./g, function (c) { return SUBS[c]; }) + '</sub>'; a.e += m[0].length; }
       else if ((m = /^[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵐᵘ′″]+/.exec(r))) { a.h += sup(m[0]); a.e += m[0].length; a.p = true; }
       else if (r[0] === '^' && r[1] === '(' && (g = closeAt(s, a.e + 1)) > 0) { a.h += '<sup>' + run(s.slice(a.e + 2, g)) + '</sup>'; a.e = g + 1; a.p = true; }
       else if ((m = /^\^([-−]?)(\d+|[a-z])/.exec(r))) { a.h += '<sup>' + (m[1] ? '−' : '') + (/\d/.test(m[2]) ? m[2] : letters(m[2])) + '</sup>'; a.e += m[0].length; a.p = true; }
@@ -110,10 +114,11 @@
     return rest ? { h: a.h + rest.h, e: rest.e } : a;
   }
   function run(s) {
-    var out = '', side = [], i = 0, a, m, d; /* side: factors since the last break; they become the numerator if a / follows */
+    var out = '', side = [], minus = false, i = 0, a, m, d; /* side: factors since the last break; they become the numerator if a / follows */
     function flush() { /* 3√11 or (√a − √b) must not split over two lines */
       var h = side.map(function (x) { return x.h; }).join(''), glue = (side.length > 1 || (side[0] && side[0].k === 'grp')) && h.indexOf('m-') >= 0 && side.every(function (x) { return x.k !== 'grp' || x.raw.length < 12; }) && side.length < 4;
-      out += glue ? '<span class="m-nb">' + h + '</span>' : h; side = [];
+      if (minus) h = '−' + h;
+      out += glue || (minus && h.indexOf('m-frac') >= 0) ? '<span class="m-nb">' + h + '</span>' : h; side = []; minus = false;
     }
     while (i < s.length) {
       if ((m = /^lim\s*\(([^()]*?→[^()]*?)\)/.exec(s.slice(i)))) {
@@ -142,10 +147,12 @@
       a = atom(s, i, side.length > 0);
       if (a) {
         /* (2/5)x³: the brackets only group the slash, so a stacked fraction doesn't need them */
-        if (a.k === 'grp' && !a.p && !side.length && /^[a-z√(]/.test(s.slice(a.e)) && /^<span class="m-frac">/.test(a.in) && /^[^ ,+−-]+$/.test(a.raw)) a = { h: a.in, e: a.e, k: 'frac' };
+        if (a.k === 'grp' && !a.p && !side.length && /^[a-z√(|\[]/.test(s.slice(a.e)) && /^<span class="m-frac">/.test(a.in) && /^[^ ,+−-]+$/.test(a.raw)) a = { h: a.in, e: a.e, k: 'frac' };
         side.push(a); i = a.e; continue;
       }
-      flush(); out += esc(s[i]); i++;
+      flush();
+      if (s[i] === '−' && /(?:^|[=(,;:៖⇔⇒]) ?$/.test(s.slice(0, i)) && s[i + 1] !== ' ') { minus = true; i++; continue; } /* a leading minus stays with its fraction */
+      out += esc(s[i]); i++;
     }
     flush();
     return out;

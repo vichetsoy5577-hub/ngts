@@ -1161,3 +1161,158 @@ window.NGTS_CHAPTERS = [
 
 /* keep chapters in book order within each grade */
 window.NGTS_CHAPTERS.sort(function (a, b) { return a.grade - b.grade || a.n - b.n; });
+
+/* ---------- Grade 12: arc length, worked graphs, more differential equations, Bayes, two-variable statistics, extra practice ---------- */
+(function () {
+  function graph(grid, shapes) { return { fig: [grid, JSON.stringify({ v: 1, s: shapes })] }; }
+  function curveOf(e) { return { t: 'y', e: e }; }
+  function dash(a, b) { return { t: 'd', a: a, b: b }; }
+  var S = {
+    arc: { h: 'ប្រវែងធ្នូ', important: true, blocks: [
+      { rule: 'បើ f មានដេរីវេជាប់លើ [a, b] នោះប្រវែងធ្នូនៃខ្សែកោង y = f(x) ពី x = a ទៅ x = b គឺ L = ∫ (a→b) √(1 + [f′(x)]²) dx ។' },
+      { ex: 'គណនាប្រវែងធ្នូនៃ y = 2x√x/3 ពី x = 0 ទៅ x = 3', sol: ['f′(x) = √x ⇒ 1 + [f′(x)]² = 1 + x', 'L = ∫ (0→3) √(1 + x) dx = [2(1 + x)√(1 + x)/3](0→3)', '= 16/3 − 2/3 = 14/3 (ឯកតាប្រវែង)'] },
+      { ex: 'គណនាប្រវែងអង្កត់ y = 2x + 1 ពី x = 0 ទៅ x = 3', sol: ['f′(x) = 2 ⇒ 1 + [f′(x)]² = 5', 'L = ∫ (0→3) √5 dx = 3√5'] },
+      { note: 'ជាញឹកញាប់ 1 + [f′(x)]² ជាការេប្រាកដ។ ត្រូវសម្រួលវាមុនពេលគណនាអាំងតេក្រាល។' }
+    ] },
+    homog: { h: 'អនុគមន៍ y = (ax + b)/(cx + d)', important: true, blocks: [
+      { rule: 'អនុគមន៍ f(x) = (ax + b)/(cx + d) (c ≠ 0 , ad − bc ≠ 0) មានអាស៊ីមតូតឈរ x = −d/c អាស៊ីមតូតដេក y = a/c និង f′(x) = (ad − bc)/(cx + d)² ។ ចំណុចប្រសព្វនៃអាស៊ីមតូតទាំងពីរជាផ្ចិតឆ្លុះនៃក្រាប។' },
+      { ex: 'សិក្សាអថេរភាព និងសង់ក្រាបនៃ f(x) = (2x − 1)/(x − 1)', sol: ['ដែនកំណត់៖ x ≠ 1', 'lim (x→1⁻) f(x) = −∞ , lim (x→1⁺) f(x) = +∞ ⇒ x = 1 ជាអាស៊ីមតូតឈរ', 'lim (x→±∞) f(x) = 2 ⇒ y = 2 ជាអាស៊ីមតូតដេក', 'f′(x) = [2(x − 1) − (2x − 1)]/(x − 1)² = −1/(x − 1)² < 0 ⇒ f ចុះលើចន្លោះនីមួយៗ', 'ប្រសព្វអ័ក្ស៖ (0, 1) និង (1/2, 0)'] },
+      { vt: { x: ['−∞', '1', '+∞'], s: ['−', '||', '−'], f: ['^2', ['v−∞', '^+∞'], 'v2'] } },
+      graph('-4 6 -3 7', [curveOf('(2x-1)/(x-1)'), dash([1, -3], [1, 7]), dash([-4, 2], [6, 2])])
+    ] },
+    oblique: { h: 'អនុគមន៍ y = (ax² + bx + c)/(px + q)', important: true, blocks: [
+      { rule: 'ធ្វើវិធីចែក ដើម្បីសរសេរ f(x) = mx + n + r/(px + q) ។ បន្ទាត់ y = mx + n ជាអាស៊ីមតូតទ្រេត ហើយ x = −q/p ជាអាស៊ីមតូតឈរ។' },
+      { ex: 'រកអាស៊ីមតូតនៃ f(x) = (x² − 3x + 3)/(x − 1)', sol: ['ចែក៖ x² − 3x + 3 = (x − 1)(x − 2) + 1', 'f(x) = x − 2 + 1/(x − 1)', 'អាស៊ីមតូតឈរ x = 1 ; អាស៊ីមតូតទ្រេត y = x − 2'] },
+      { ex: 'សិក្សាអថេរភាព និងសង់ក្រាបនៃ f(x) = (x² + 1)/x', sol: ['ដែនកំណត់៖ x ≠ 0 ; f(x) = x + 1/x', 'អាស៊ីមតូតឈរ x = 0 ; អាស៊ីមតូតទ្រេត y = x', 'f′(x) = 1 − 1/x² = (x² − 1)/x² ; f′(x) = 0 ⇔ x = −1 ឬ x = 1', 'អតិបរមាធៀប f(−1) = −2 ; អប្បបរមាធៀប f(1) = 2'] },
+      { vt: { x: ['−∞', '−1', '0', '1', '+∞'], s: ['+', '0', '−', '||', '−', '0', '+'], f: ['v−∞', '^−2', ['v−∞', '^+∞'], 'v2', '^+∞'] } },
+      graph('-5 5 -5 5', [curveOf('x+1/x'), dash([-5, -5], [5, 5])]),
+      { note: 'ចំនួនចំណុចប្រសព្វនៃក្រាបនឹងបន្ទាត់ y = m គឺជាចំនួនឫសនៃសមីការ f(x) = m ។ ខាងលើ៖ បើ −2 < m < 2 សមីការគ្មានឫស។' }
+    ] },
+    expGraph: { h: 'អនុគមន៍អិចស្ប៉ូណង់ស្យែល', important: true, blocks: [
+      { formulas: ['lim (x→+∞) eˣ = +∞', 'lim (x→−∞) eˣ = 0', 'lim (x→+∞) eˣ/x = +∞', 'lim (x→−∞) xeˣ = 0', '(eᵘ)′ = u′eᵘ'] },
+      { p: 'ចំពោះគ្រប់ x គេមាន eˣ > 0 ដូចនេះសញ្ញានៃ f′(x) អាស្រ័យលើកត្តាផ្សេងទៀត។' },
+      { ex: 'សិក្សាអថេរភាព និងសង់ក្រាបនៃ f(x) = eˣ − x', sol: ['ដែនកំណត់៖ ℝ ; f′(x) = eˣ − 1 ; f′(x) = 0 ⇔ x = 0', 'អប្បបរមា f(0) = 1', 'lim (x→−∞) f(x) = +∞ , lim (x→+∞) f(x) = +∞', 'lim (x→−∞) [f(x) − (−x)] = lim (x→−∞) eˣ = 0 ⇒ y = −x ជាអាស៊ីមតូតទ្រេតខាង −∞'] },
+      { vt: { x: ['−∞', '0', '+∞'], s: ['−', '0', '+'], f: ['^+∞', 'v1', '^+∞'] } },
+      graph('-4 4 -2 6', [curveOf('e^x-x'), dash([-4, 4], [2, -2])]),
+      { ex: 'សិក្សាអថេរភាពនៃ f(x) = xe⁻ˣ', sol: ['f′(x) = e⁻ˣ − xe⁻ˣ = (1 − x)e⁻ˣ ; f′(x) = 0 ⇔ x = 1', 'អតិបរមា f(1) = 1/e', 'lim (x→−∞) f(x) = −∞ , lim (x→+∞) f(x) = 0 ⇒ y = 0 ជាអាស៊ីមតូតដេកខាង +∞'] },
+      { vt: { x: ['−∞', '1', '+∞'], s: ['+', '0', '−'], f: ['v−∞', '^1/e', 'v0'] } }
+    ] },
+    lnGraph: { h: 'អនុគមន៍លោការីត', important: true, blocks: [
+      { formulas: ['lim (x→0⁺) ln x = −∞', 'lim (x→+∞) ln x = +∞', 'lim (x→+∞) (ln x)/x = 0', 'lim (x→0⁺) x ln x = 0', '(ln u)′ = u′/u'] },
+      { note: 'ln u មានន័យតែនៅពេល u > 0 ។ ត្រូវរកដែនកំណត់ជាមុនជានិច្ច។' },
+      { ex: 'សិក្សាអថេរភាព និងសង់ក្រាបនៃ f(x) = x − ln x', sol: ['ដែនកំណត់៖ (0, +∞)', 'lim (x→0⁺) f(x) = +∞ ⇒ x = 0 ជាអាស៊ីមតូតឈរ ; lim (x→+∞) f(x) = +∞', 'f′(x) = 1 − 1/x = (x − 1)/x ; f′(x) = 0 ⇔ x = 1', 'អប្បបរមា f(1) = 1'] },
+      { vt: { x: ['0', '1', '+∞'], s: ['−', '0', '+'], f: [[null, '^+∞'], 'v1', '^+∞'] } },
+      graph('-1 7 -1 7', [curveOf('x-l')]),
+      { ex: 'សិក្សាអថេរភាពនៃ f(x) = (ln x)/x', sol: ['ដែនកំណត់៖ (0, +∞)', 'f′(x) = (1 − ln x)/x² ; f′(x) = 0 ⇔ ln x = 1 ⇔ x = e', 'អតិបរមា f(e) = 1/e', 'lim (x→0⁺) f(x) = −∞ ; lim (x→+∞) f(x) = 0 ⇒ អាស៊ីមតូត x = 0 និង y = 0'] },
+      { vt: { x: ['0', 'e', '+∞'], s: ['+', '0', '−'], f: [[null, 'v−∞'], '^1/e', 'v0'] } }
+    ] },
+    deq1p: { h: 'សមីការ y′ + ay = p(x)', important: true, blocks: [
+      { rule: 'ចម្លើយទូទៅគឺ y = y_c + y_p ដែល y_c = Ce^(−ax) ជាចម្លើយនៃ y′ + ay = 0 ហើយ y_p ជាចម្លើយពិសេសមួយ។ បើ p(x) ជាពហុធា គេរក y_p ជាពហុធាដែលមានដឺក្រេដូចគ្នា។' },
+      { ex: 'ដោះស្រាយ y′ + 2y = 6', sol: ['y_c = Ce^(−2x)', 'y_p = k ⇒ 0 + 2k = 6 ⇒ k = 3', 'y = Ce^(−2x) + 3'] },
+      { ex: 'ដោះស្រាយ y′ − y = x', sol: ['y_c = Ceˣ', 'y_p = mx + n ⇒ m − mx − n = x ⇒ m = −1 , n = −1', 'y = Ceˣ − x − 1'] }
+    ] },
+    deq2i: { h: 'លក្ខខណ្ឌដើម និងសមីការ y″ + by′ + cy = p(x)', blocks: [
+      { ex: 'ដោះស្រាយ y″ − 3y′ + 2y = 0 ដែល y(0) = 3 និង y′(0) = 4', sol: ['λ = 1 ឬ λ = 2 ⇒ y = Aeˣ + Be^(2x) ; y′ = Aeˣ + 2Be^(2x)', 'A + B = 3 និង A + 2B = 4 ⇒ B = 1 , A = 2', 'y = 2eˣ + e^(2x)'] },
+      { rule: 'បើអង្គខាងស្តាំគឺ p(x) ≠ 0 នោះចម្លើយទូទៅគឺ y = y_c + y_p ។' },
+      { ex: 'ដោះស្រាយ y″ − y = −2x', sol: ['λ² − 1 = 0 ⇒ y_c = Aeˣ + Be⁻ˣ', 'y_p = mx + n ⇒ 0 − mx − n = −2x ⇒ m = 2 , n = 0', 'y = Aeˣ + Be⁻ˣ + 2x'] }
+    ] },
+    ptotal: { h: 'រូបមន្តប្រូបាបសរុប', important: true, blocks: [
+      { rule: 'បើ A₁ និង A₂ បែងចែកលំហសំណាក នោះ P(B) = P(A₁) × P(B|A₁) + P(A₂) × P(B|A₂) ។' },
+      { ex: 'ម៉ាស៊ីន A ផលិតទំនិញ 60% និងម៉ាស៊ីន B ផលិត 40% ។ ទំនិញខូចពី A មាន 2% និងពី B មាន 5% ។ គេយកទំនិញមួយដោយចៃដន្យ។ រកប្រូបាបដែលវាខូច', sol: ['តាង D ៖ ទំនិញខូច', 'P(D) = 0.6 × 0.02 + 0.4 × 0.05', '= 0.012 + 0.02 = 0.032'] }
+    ] },
+    pbayes: { h: 'ទ្រឹស្តីបទបៃយេស', important: true, blocks: [
+      { rule: 'P(A₁|B) = [P(A₁) × P(B|A₁)]/P(B)' },
+      { ex: 'ក្នុងឧទាហរណ៍ខាងលើ ទំនិញដែលយកបានខូច។ រកប្រូបាបដែលវាមកពីម៉ាស៊ីន B', sol: ['P(B|D) = (0.4 × 0.05)/0.032', '= 0.02/0.032 = 0.625'] },
+      { note: 'គូរដ្យាក្រាមមែកធាងជាមុន៖ គុណប្រូបាបតាមមែក ហើយបូកលទ្ធផលនៃផ្លូវផ្សេងគ្នា។' }
+    ] },
+    sbase: { h: 'ស្ថិតិពីរអថេរ និងចំណុចមធ្យម', important: true, blocks: [
+      { p: 'គេសិក្សាអថេរពីរ x និង y លើបុគ្គល n ។ គូនីមួយៗ (xᵢ, yᵢ) តាងដោយចំណុចមួយ។ ចំណុចទាំងអស់បង្កើតជាពពកចំណុច។' },
+      { formulas: ['bar(x) = (Σx)/n', 'bar(y) = (Σy)/n', 'V(x) = (Σx²)/n − (bar(x))²', 'σ(x) = √(V(x))'] },
+      { rule: 'ចំណុចមធ្យមនៃពពកចំណុចគឺ G(bar(x), bar(y)) ។' },
+      { tb: [['x', '1', '2', '3', '4', '5'], ['y', '2', '4', '5', '4', '5']] },
+      { ex: 'ក្នុងតារាងខាងលើ រកចំណុចមធ្យម G និង V(x)', sol: ['bar(x) = 15/5 = 3 ; bar(y) = 20/5 = 4 ⇒ G(3, 4)', 'Σx² = 1 + 4 + 9 + 16 + 25 = 55', 'V(x) = 55/5 − 3² = 2'] }
+    ] },
+    scov: { h: 'កូវ៉ារ្យង់ និងមេគុណកូរ៉េឡាស្យុង', important: true, blocks: [
+      { formulas: ['cov(x, y) = (Σxy)/n − bar(x)·bar(y)', 'r = cov(x, y)/(σ(x)·σ(y))'] },
+      { rule: '−1 ≤ r ≤ 1 ។ បើ |r| ជិត 1 នោះទំនាក់ទំនងលីនេអ៊ែររវាង x និង y ខ្លាំង។ r > 0 ៖ y កើនតាម x ; r < 0 ៖ y ចុះពេល x កើន។' },
+      { ex: 'គណនា cov(x, y) និង r ចំពោះតារាងខាងលើ', sol: ['Σxy = 2 + 8 + 15 + 16 + 25 = 66', 'cov(x, y) = 66/5 − 3 × 4 = 1.2', 'Σy² = 4 + 16 + 25 + 16 + 25 = 86 ⇒ V(y) = 86/5 − 16 = 1.2', 'r = 1.2/√(2 × 1.2) ≈ 0.77'] }
+    ] },
+    sline: { h: 'បន្ទាត់តម្រែតម្រង់លីនេអ៊ែរ', important: true, blocks: [
+      { rule: 'បន្ទាត់តម្រែតម្រង់នៃ y លើ x (វិធីការេតូចបំផុត) គឺ y = ax + b ដែល a = cov(x, y)/V(x) និង b = bar(y) − a·bar(x) ។ បន្ទាត់នេះកាត់តាម G(bar(x), bar(y)) ជានិច្ច។' },
+      { tb: [['x', '1', '2', '3', '4', '5'], ['y', '2', '4', '5', '4', '5']] },
+      { ex: 'រកសមីការបន្ទាត់តម្រែតម្រង់នៃ y លើ x', sol: ['bar(x) = 3 , bar(y) = 4 , cov(x, y) = 1.2 , V(x) = 2', 'a = 1.2/2 = 0.6', 'b = 4 − 0.6 × 3 = 2.2', 'y = 0.6x + 2.2'] },
+      graph('-1 7 -1 7', [curveOf('0.6x+2.2'), { t: 'q', a: [1, 2] }, { t: 'q', a: [2, 4] }, { t: 'q', a: [3, 5] }, { t: 'q', a: [4, 4] }, { t: 'q', a: [5, 5] }])
+    ] },
+    suse: { h: 'ការប៉ាន់ស្មាន', blocks: [
+      { p: 'គេប្រើបន្ទាត់តម្រែតម្រង់ ដើម្បីប៉ាន់ស្មានតម្លៃ y ពេលស្គាល់ x ។' },
+      { ex: 'ប្រើ y = 0.6x + 2.2 ប៉ាន់ស្មាន y ពេល x = 6', sol: ['y = 0.6 × 6 + 2.2 = 5.8'] },
+      { note: 'ការប៉ាន់ស្មានគួរឱ្យទុកចិត្តបាន លុះត្រាតែ |r| ជិត 1 ហើយ x មិនឆ្ងាយពីទិន្នន័យ។' }
+    ] }
+  };
+  var DIGITS = ['១', '២', '៣', '៤', '៥'];
+  /* add worked sections, a new lesson, or more practice to a chapter that is already on the site */
+  function extend(id, change) {
+    window.NGTS_CHAPTERS.forEach(function (c) { if (c.id === id) change(c); });
+  }
+  function more(l, sections, practice) {
+    sections.forEach(function (s) {
+      l.sections.push({ h: DIGITS[l.sections.length] + '. ' + s.h, important: s.important, blocks: s.blocks });
+    });
+    practice.forEach(function (x) { l.practice.push(l.id.replace(/-L\d+$/, '-X') + x); });
+  }
+  function added(c, title, goals, sections, practice) {
+    var l = { id: c.id + '-L' + (c.lessons.length + 1), n: c.lessons.length + 1, title_km: title, goals: goals, sections: [], practice: [] };
+    more(l, sections, practice);
+    c.lessons.push(l);
+  }
+  function chapter(p, c, track, title, lessons) {
+    var id = p + '-C' + c;
+    window.NGTS_CHAPTERS.push({
+      id: id, subject: 'math', grade: 12, track: track, n: c, label: false, title_km: title,
+      lessons: lessons.map(function (l, k) { return lesson(id, k + 1, l); }), tests: [id + '-TEST']
+    });
+  }
+  function lesson(id, n, l) { /* l: [title, goals, sections, exercise letters] */
+    return { id: id + '-L' + n, n: n, title_km: l[0], goals: l[1],
+      sections: l[2].map(function (s, i) { return { h: DIGITS[i] + '. ' + s.h, important: s.important, blocks: s.blocks }; }),
+      practice: l[3].split('').map(function (x) { return id + '-L' + n + x; }) };
+  }
+  extend('M12S-C4', function (c) {
+    c.lessons.push(lesson(c.id, 5, ['ប្រវែងធ្នូ', ['គណនាប្រវែងធ្នូនៃខ្សែកោង y = f(x)'], [S.arc], 'A']));
+  });
+  extend('M12S-C5', function (c) {
+    more(c.lessons[0], [], ['L1A', 'L1B']);
+    more(c.lessons[1], [], ['L2A', 'L3A']);
+    c.tests.push(c.id + '-XTEST');
+  });
+  ['M12S-C6', 'M12H-C5'].forEach(function (id) {
+    extend(id, function (c) {
+      added(c, 'សិក្សា និងសង់ក្រាបអនុគមន៍សនិទាន', ['រកអាស៊ីមតូតឈរ ដេក និងទ្រេត', 'សង់តារាងអថេរភាព និងក្រាប'], [S.homog, S.oblique], ['L1A', 'L1B']);
+      added(c, 'សិក្សា និងសង់ក្រាបអនុគមន៍ eˣ និង ln x', ['គណនាលីមីត និងដេរីវេ', 'សង់តារាងអថេរភាព និងក្រាប'], [S.expGraph, S.lnGraph], ['L2A', 'L3A']);
+      c.tests.push(c.id + '-XTEST');
+    });
+  });
+  extend('M12S-C7', function (c) {
+    more(c.lessons[0], [S.deq1p], ['L1A', 'L1B']);
+    more(c.lessons[1], [S.deq2i], ['L2A']);
+    c.tests.push(c.id + '-XTEST');
+  });
+  extend('M12S-C8', function (c) {
+    more(c.lessons[0], [], ['L1A', 'L2A', 'L2B']);
+    more(c.lessons[1], [], ['L3A']);
+    c.tests.push(c.id + '-XTEST');
+  });
+  ['M12S-C9', 'M12H-C6'].forEach(function (id) {
+    extend(id, function (c) {
+      more(c.lessons[1], [], ['L1A', 'L1B']);
+      added(c, 'ប្រូបាប៊ីលីតេសរុប និងទ្រឹស្តីបទបៃយេស', ['ប្រើរូបមន្តប្រូបាប៊ីលីតេសរុប', 'ប្រើទ្រឹស្តីបទបៃយេស'], [S.ptotal, S.pbayes], ['L2A']);
+      c.tests.push(c.id + '-XTEST');
+    });
+  });
+  var stats = [
+    ['ស្ថិតិពីរអថេរ', ['រកចំណុចមធ្យម និងវ៉ារ្យង់', 'គណនាកូវ៉ារ្យង់ និងមេគុណកូរ៉េឡាស្យុង'], [S.sbase, S.scov], 'A'],
+    ['សមីការបន្ទាត់តម្រែតម្រង់លីនេអ៊ែរ', ['រកសមីការបន្ទាត់តម្រែតម្រង់', 'ប្រើបន្ទាត់ដើម្បីប៉ាន់ស្មាន'], [S.sline, S.suse], 'A']
+  ];
+  chapter('M12S', 10, 'sci', 'ស្ថិតិពីរអថេរ', stats);
+  chapter('M12H', 7, 'soc', 'ស្ថិតិពីរអថេរ', stats);
+})();
