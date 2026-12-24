@@ -377,3 +377,13 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .qend { text-align: center; } .qend .big { font-size: 52px; font-weight: 700; color: var(--blue-dark); line-height: 1.2; } .qend .row { justify-content: center; }
 @media (hover: hover) { .toolcard:hover, .qt:hover:enabled, .qopts button:hover:enabled, .gkeys button:hover, .tbtn:hover:enabled { border-color: var(--blue); } .gt:not(.on):hover { border-color: var(--blue); } }
 @media (max-width: 400px) { .tbar { gap: 5px; } .tbar .tbtn { width: 38px; } }
+/* geometry figures without a grid */
+.gx { display: block; width: 100%; max-width: 340px; margin: 8px 0; background: #fff; border: 1px solid #d5e3ef; border-radius: 12px; }
+.gx-l { stroke: #0b63a8; stroke-width: 2; fill: none; stroke-linejoin: round; }
+.gx-l.dash { stroke-dasharray: 6 5; stroke-width: 1.6; }
+.gx-m { stroke: #c2541d; stroke-width: 1.5; fill: none; }
+.gx-f { fill: rgba(27, 150, 226, 0.13); }
+.gx-k { fill: rgba(27, 150, 226, 0.3); stroke: #0b63a8; stroke-width: 1.3; }
+.gx-d { fill: #0b63a8; }
+.gx-t { font-size: 13px; fill: #22313f; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.gx-p { font-size: 14px; font-weight: 700; fill: #0b63a8; }

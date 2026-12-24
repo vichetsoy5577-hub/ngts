@@ -140,6 +140,8 @@
   function figSplit(text) {
     var d = /\s*⟪tab ([^⟫]*)⟫\s*$/.exec(String(text || '')); /* ⟪tab x, 1, 2 ; y, 3, 5⟫: a small data table */
     if (d) return [String(text).slice(0, d.index), dataTable(d[1].split(';').map(function (r) { return r.split(',').map(function (c) { return c.trim(); }); }))];
+    var g = /\s*⟪geo ([^⟫]*)⟫\s*$/.exec(String(text || '')); /* ⟪geo A 0 0; B 6 0; C 0 4; ABCA⟫: a figure, see geo() in draw.js */
+    if (g) return [String(text).slice(0, g.index), '<div class="fig">' + NGTS_DRAW.geo(g[1]) + '</div>'];
     var m = /\s*⟪fig ([^|⟫]*)\|([^⟫]*)⟫\s*$/.exec(String(text || ''));
     if (!m) return [String(text || ''), ''];
     return [String(text).slice(0, m.index), '<div class="fig">' + NGTS_DRAW.picture(m[2], m[1]) + '</div>'];
@@ -628,6 +630,7 @@
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
     if (b.vt) return varTable(b.vt);
     if (b.tb) return dataTable(b.tb);
+    if (b.geo) return '<div class="fig">' + NGTS_DRAW.geo(b.geo) + '</div>';
     if (b.fig) return '<div class="fig">' + NGTS_DRAW.picture(b.fig[1], b.fig[0]) + '</div>';
     if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
     if (b.ex) return '<div class="box ex"><div class="bl">' + esc(t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +

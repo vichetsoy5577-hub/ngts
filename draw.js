@@ -120,6 +120,103 @@
     var g = gridOf(opt);
     return '<svg class="dg-svg ro" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + svgInner(g, parse(value), null) + '</svg>';
   }
+  /* ---------- geometry figures without a grid, written as short text ----------
+   * NGTS_DRAW.geo('A 0 0; B 6 0; C 0 4; ABCA; r BAC; l AB 6 cm; a ABC 34°')
+   *   A 0 0          point (its letter is shown)       A* 0 0      point without its letter
+   *   A @O 3 40      on the circle with centre O, radius 3, at 40 degrees
+   *   M =AB 0.5      on AB, half of the way from A     H _A BC     foot of the perpendicular from A to BC
+   *   ABCA           line through the points           AB~         the same, dashed
+   *   f ABC          light fill                        c O 3       circle       q A B     dots
+   *   e 0 0 3 1      ellipse (e~ dashed back half)     k 2 4 5     bar from x = 2 to x = 4, height 5
+   *   r BAC          right angle at A                  a BAC 30°   angle at A with its size
+   *   l AB 6 cm      length beside AB                  t 1 2 text  text at a place */
+  function escT(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function geo(src) {
+    var P = {}, hide = {}, shapes = [], xs = [], ys = [];
+    function see(x, y) { xs.push(x); ys.push(y); }
+    function names(w) { return (w.match(/[A-Z]′?/g) || []).filter(function (n) { return P[n]; }); }
+    String(src || '').split(';').forEach(function (part) {
+      var w = part.trim().split(/\s+/), k = w[0], v = w.slice(1), n = v.map(Number), m, a, b, u;
+      if (!k) return;
+      if ((m = /^([A-Z]′?)(\*?)$/.exec(k)) && v.length > 1) {
+        if (v[0][0] === '@') { a = P[v[0].slice(1)]; u = n[2] * Math.PI / 180; P[m[1]] = [a[0] + n[1] * Math.cos(u), a[1] + n[1] * Math.sin(u)]; }
+        else if (v[0][0] === '=') { u = names(v[0]); a = P[u[0]]; b = P[u[1]]; P[m[1]] = [a[0] + (b[0] - a[0]) * n[1], a[1] + (b[1] - a[1]) * n[1]]; }
+        else if (v[0][0] === '_') {
+          var p = P[v[0].slice(1)]; u = names(v[1]); a = P[u[0]]; b = P[u[1]];
+          var dx = b[0] - a[0], dy = b[1] - a[1], q = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy);
+          P[m[1]] = [a[0] + dx * q, a[1] + dy * q];
+        } else P[m[1]] = [n[0], n[1]];
+        if (m[2]) hide[m[1]] = 1;
+        see(P[m[1]][0], P[m[1]][1]);
+      } else if (/^([A-Z]′?){2,}~?$/.test(k)) shapes.push({ k: 'path', p: names(k), d: /~$/.test(k) });
+      else {
+        shapes.push({ k: k, v: v, n: n, text: part.trim().slice(k.length).trim() });
+        if (k === 'c' && P[v[0]]) { a = P[v[0]]; see(a[0] - n[1], a[1] - n[1]); see(a[0] + n[1], a[1] + n[1]); }
+        if (k[0] === 'e') { see(n[0] - n[2], n[1] - n[3]); see(n[0] + n[2], n[1] + n[3]); }
+        if (k === 'k') { see(n[0], 0); see(n[1], n[2]); }
+        if (k === 't') see(n[0], n[1]);
+      }
+    });
+    if (!xs.length) return '';
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var pad = 30, k0 = Math.min(260 / ((x1 - x0) || 1), 210 / ((y1 - y0) || 1)), w0 = (x1 - x0) * k0 + 2 * pad, h0 = (y1 - y0) * k0 + 2 * pad, off = Math.max(0, (320 - w0) / 2);
+    function X(x) { return off + pad + (x - x0) * k0; }
+    function Y(y) { return pad + (y1 - y) * k0; }
+    function S(p) { return [X(p[0]), Y(p[1])]; }
+    function f1(v) { return v.toFixed(1); }
+    var left = 0, right = Math.max(320, Math.ceil(w0));   /* long labels widen the picture */
+    function text(x, y, s, cls) { var half = String(s).length * 3.8 + 5; left = Math.min(left, x - half); right = Math.max(right, x + half); return '<text x="' + f1(x) + '" y="' + f1(y + 4.5) + '" text-anchor="middle" class="' + cls + '">' + escT(s) + '</text>'; }
+    function unit(a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1; return [dx / l, dy / l]; }
+    var keys = Object.keys(P), cx = 0, cy = 0;
+    keys.forEach(function (n) { cx += X(P[n][0]) / keys.length; cy += Y(P[n][1]) / keys.length; });
+    var circ = shapes.filter(function (s) { return s.k === 'c' && P[s.v[0]]; })[0];
+    if (circ) { cx = X(P[circ.v[0]][0]); cy = Y(P[circ.v[0]][1]); }
+    var under = '', lines = '', over = '', edges = {};
+    shapes.forEach(function (s) {
+      var a, b, c, u, v, p, m;
+      if (s.k === 'path') {
+        lines += '<polyline points="' + s.p.map(function (n) { return S(P[n]).map(f1).join(','); }).join(' ') + '" class="gx-l' + (s.d ? ' dash' : '') + '"/>';
+        s.p.forEach(function (n, i) { if (i) { edges[n] = (edges[n] || []).concat(s.p[i - 1]); edges[s.p[i - 1]] = (edges[s.p[i - 1]] || []).concat(n); } });
+      }
+      if (s.k === 'f') under += '<polygon points="' + names(s.v[0]).map(function (n) { return S(P[n]).map(f1).join(','); }).join(' ') + '" class="gx-f"/>';
+      if (s.k === 'c' && P[s.v[0]]) { a = S(P[s.v[0]]); lines += '<circle cx="' + f1(a[0]) + '" cy="' + f1(a[1]) + '" r="' + f1(s.n[1] * k0) + '" class="gx-l"/><circle cx="' + f1(a[0]) + '" cy="' + f1(a[1]) + '" r="2.6" class="gx-d"/>'; }
+      if (s.k === 'e' || s.k === 'e~') {
+        a = [X(s.n[0]), Y(s.n[1])]; b = f1(s.n[2] * k0) + ' ' + f1(s.n[3] * k0);
+        lines += '<path d="M' + f1(a[0] - s.n[2] * k0) + ' ' + f1(a[1]) + ' A' + b + ' 0 0 0 ' + f1(a[0] + s.n[2] * k0) + ' ' + f1(a[1]) + '" class="gx-l"/>' +
+          '<path d="M' + f1(a[0] - s.n[2] * k0) + ' ' + f1(a[1]) + ' A' + b + ' 0 0 1 ' + f1(a[0] + s.n[2] * k0) + ' ' + f1(a[1]) + '" class="gx-l' + (s.k === 'e~' ? ' dash' : '') + '"/>';
+      }
+      if (s.k === 'k') under += '<rect x="' + f1(X(s.n[0])) + '" y="' + f1(Y(s.n[2])) + '" width="' + f1((s.n[1] - s.n[0]) * k0) + '" height="' + f1(s.n[2] * k0) + '" class="gx-k"/>';
+      if (s.k === 'q') s.v.forEach(function (n) { a = S(P[n]); over += '<circle cx="' + f1(a[0]) + '" cy="' + f1(a[1]) + '" r="3" class="gx-d"/>'; });
+      if (s.k === 'r' || s.k === 'a') {
+        p = names(s.v[0]).map(function (n) { return S(P[n]); }); a = p[1]; u = unit(a, p[0]); v = unit(a, p[2]);
+        if (s.k === 'r') lines += '<polyline points="' + [[u[0] * 11, u[1] * 11], [(u[0] + v[0]) * 11, (u[1] + v[1]) * 11], [v[0] * 11, v[1] * 11]].map(function (q) { return f1(a[0] + q[0]) + ',' + f1(a[1] + q[1]); }).join(' ') + '" class="gx-m"/>';
+        else {
+          m = u[0] * v[1] - u[1] * v[0]; c = unit([0, 0], [u[0] + v[0], u[1] + v[1]]);
+          if (Math.abs(u[0] + v[0]) + Math.abs(u[1] + v[1]) < 1e-6) c = [u[1], -u[0]];
+          var wide = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))), rr = wide < 0.7 ? 26 : 18, lab = s.v.slice(1).join(' ');
+          lines += '<path d="M' + f1(a[0] + u[0] * rr) + ' ' + f1(a[1] + u[1] * rr) + ' A' + rr + ' ' + rr + ' 0 0 ' + (m > 0 ? 1 : 0) + ' ' + f1(a[0] + v[0] * rr) + ' ' + f1(a[1] + v[1] * rr) + '" class="gx-m"/>';
+          var far = Math.min(62, rr + 12 + (wide < 1.2 ? 5 / Math.sin(Math.max(wide, 0.35) / 2) : 0));
+          over += text(a[0] + c[0] * far, a[1] + c[1] * far, lab, 'gx-t');
+        }
+      }
+      if (s.k === 'l') {
+        p = names(s.v[0]).map(function (n) { return S(P[n]); }); u = unit(p[0], p[1]); m = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; lab = s.v.slice(1).join(' ');
+        v = [-u[1], u[0]]; if ((m[0] - cx) * v[0] + (m[1] - cy) * v[1] < 0) v = [-v[0], -v[1]];
+        var d = 9 + Math.abs(v[0]) * lab.length * 3.6; over += text(m[0] + v[0] * d, m[1] + v[1] * d, lab, 'gx-t');
+      }
+      if (s.k === 't') over += text(X(s.n[0]), Y(s.n[1]), s.v.slice(2).join(' '), 'gx-t');
+    });
+    keys.forEach(function (n) { /* the letter goes on the side with no lines */
+      if (hide[n]) return;
+      var a = S(P[n]), dir = [0, 0];
+      (edges[n] || []).forEach(function (o) { var u = unit(a, S(P[o])); dir[0] -= u[0]; dir[1] -= u[1]; });
+      if (Math.abs(dir[0]) + Math.abs(dir[1]) < 0.3) dir = [a[0] - cx, a[1] - cy];
+      if (Math.abs(dir[0]) + Math.abs(dir[1]) < 0.3) dir = [-0.6, 0.8];
+      if (circ && n !== circ.v[0]) { var rc = [a[0] - cx, a[1] - cy], lc = Math.sqrt(rc[0] * rc[0] + rc[1] * rc[1]); if (Math.abs(lc - circ.n[1] * k0) < 2) dir = rc; }
+      var u2 = unit([0, 0], dir); over += text(a[0] + u2[0] * 13, a[1] + u2[1] * 13, n, 'gx-p');
+    });
+    return '<svg class="gx" viewBox="' + f1(left) + ' 0 ' + f1(right - left) + ' ' + Math.ceil(h0) + '" xmlns="http://www.w3.org/2000/svg">' + under + lines + over + '</svg>';
+  }
   /* Editable drawing. kind: 'draw' or 'plot'. Returns html; call bind() after it is in the page. */
   function editorHtml(id, kind, opt) {
     var conic = /conic/i.test(String(Array.isArray(opt) ? opt.join(' ') : (opt || '')));
@@ -193,5 +290,5 @@
     draw(); setHint();
     return { shapes: function () { return shapes; } };
   }
-  window.NGTS_DRAW = { picture: picture, editorHtml: editorHtml, bind: bind, gridOf: gridOf };
+  window.NGTS_DRAW = { picture: picture, geo: geo, editorHtml: editorHtml, bind: bind, gridOf: gridOf };
 })();
