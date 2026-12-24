@@ -219,8 +219,10 @@
   }
   /* Editable drawing. kind: 'draw' or 'plot'. Returns html; call bind() after it is in the page. */
   function editorHtml(id, kind, opt) {
-    var conic = /conic/i.test(String(Array.isArray(opt) ? opt.join(' ') : (opt || '')));
-    var tools = conic ? ['p', 'l', 'pv', 'ph', 'el', 'hx', 'hy'] : kind === 'plot' ? ['p', 'l', 's', 'c'] : ['p', 'l', 'd', 's', 'c', 'e', 'f', 'h'];
+    var os = String(Array.isArray(opt) ? opt.join(' ') : (opt || ''));
+    var conic = /conic/i.test(os), curve = /curve/i.test(os);
+    /* "curve": function graphs. Asymptotes as (dashed) lines and key points are marked; the pen sketch of the curve is for the teacher and is not marked. */
+    var tools = conic ? ['p', 'l', 'pv', 'ph', 'el', 'hx', 'hy'] : kind === 'plot' && curve ? ['p', 'd', 'l', 'f'] : kind === 'plot' ? ['p', 'l', 's', 'c'] : ['p', 'l', 'd', 's', 'c', 'e', 'f', 'h'];
     return '<div class="dg" id="dg' + id + '"><div class="dg-tools">' +
       tools.map(function (k, i) { return '<button type="button" class="dg-b' + (i === 0 ? ' on' : '') + '" data-tool="' + k + '">' + TOOLS[k] + '</button>'; }).join('') +
       '<button type="button" class="dg-b alt" data-act="undo">↶ ត្រឡប់</button><button type="button" class="dg-b alt" data-act="clear">លុបទាំងអស់</button></div>' +
