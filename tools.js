@@ -1,4 +1,5 @@
-/* Study tools for every grade: geometry board (#tool-geo), graph tool (#tool-graph) and quick practice (#tool-quick).
+/* Study tools for every grade: geometry board (#tool-geo), graph tool (#tool-graph), quick practice (#tool-quick)
+ * and the chemistry tool (#tool-chem, in chem.js).
  * Everything runs on the student's device. Nothing here is sent to the school's sheet.
  * The questions for quick practice are in quick.js.
  */
@@ -667,10 +668,10 @@
   }
 
   /* cards on the home page */
-  var LIST = [['geo', 'ក្តារធរណីមាត្រ', 'គូររូប វាស់មុំ និងប្រវែង', 'M4 16 L10 4 L16 16 Z'], ['graph', 'គូរក្រាប', 'មើលក្រាបអនុគមន៍', 'M3 3V17H17M5 13C8 13 8 5 11 5S13 10 17 10'], ['quick', 'ហាត់រហ័ស', '១០ សំណួរថ្មីរាល់ពេល', 'M11 2 4 11h5l-1 7 8-10h-5z']];
+  var LIST = [['geo', 'ក្តារធរណីមាត្រ', 'គូររូប វាស់មុំ និងប្រវែង', 'M4 16 L10 4 L16 16 Z'], ['graph', 'គូរក្រាប', 'មើលក្រាបអនុគមន៍', 'M3 3V17H17M5 13C8 13 8 5 11 5S13 10 17 10'], ['quick', 'ហាត់រហ័ស', '១០ សំណួរថ្មីរាល់ពេល', 'M11 2 4 11h5l-1 7 8-10h-5z'], ['chem', 'ឧបករណ៍គីមី', 'តារាងខួប ម៉ាសម៉ូល ថ្លឹងសមីការ', 'M7 2h6M8 2v6L3.500 16a1.500 1.500 0 0 0 1.300 2h10.400a1.500 1.500 0 0 0 1.300-2L12 8V2M6 13h8']];
   window.NGTS_TOOLS = {
     cards: function () { return '<section class="tools"><h2>ឧបករណ៍រៀន</h2><div class="toolrow">' + LIST.map(function (l) { return '<a class="toolcard t-' + l[0] + '" href="#tool-' + l[0] + '"><i aria-hidden="true"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="' + l[3] + '"/></svg></i><b>' + l[1] + '</b><span>' + l[2] + '</span></a>'; }).join('') + '</div></section>'; },
-    view: function (name, ctx) { var f = { geo: viewGeo, graph: viewGraph, quick: viewQuick }[name]; if (f) f(ctx); return !!f; },
+    view: function (name, ctx) { var f = { geo: viewGeo, graph: viewGraph, quick: viewQuick, chem: function (c) { window.NGTS_CHEM.view(c, head); } }[name]; if (f) f(ctx); return !!f; },
     compile: compile, zeros: zeros, geoValues: geoValues
   };
 })();

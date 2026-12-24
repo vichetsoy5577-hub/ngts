@@ -1,14 +1,17 @@
 /* ---- Math display ----
  * mathShow(text)        lesson and question text (Khmer mixed with plain-text math) -> HTML
+ * mathShow(text, true)  the same for chemistry: H₂SO₄, 2H₂ + O₂ → 2H₂O, →[t°], g/mol
  * mathShowTyped(type, text)  a student's typed answer -> HTML, drawn the way the checker reads it ('' when it can't be read)
  * Both draw stacked fractions, roots with a bar over everything under them, raised powers and lowered indices.
  * Input is plain text and every character is escaped, so the output is safe to put in the page. */
 (function () {
   'use strict';
   var SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ˣ': 'x', 'ᵐ': 'm', 'ᵘ': 'u', '′': '′', '″': '″' };
-  var SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4' };
+  var SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
   var FN = /^(?:sin|cos|tan|cot|ln|log)(?![a-z])/;
   var UNIT = /^(?:m|km|cm)\/(?:s|h)(?![A-Za-z²³(])/;
+  /* In chemistry everything stays upright except the quantities n and m; g/mol, mol/L ... stay on one line. */
+  var chem = false, CUNIT = /^(?:mol|kg|g|L|cm³|dm³)\/(?:mol|cm³|dm³|L|g)(?![A-Za-z²³(])/;
   var LIMITS = /^\(([^()→]+)→([^()→]+)\)/;
   var CLOSE = { '(': ')', '[': ']' };
 
@@ -30,6 +33,7 @@
     return '<span class="m-g m-g' + k + '"><i class="m-pl"></i>' + inner + '<i class="m-pr"></i></span>';
   }
   function letters(w) { /* variables are italic; points (A, OP), words and units stay upright */
+    if (chem) return /^[nm]$/.test(w) ? '<i class="m-v">' + w + '</i>' : esc(w);
     return /^[a-z]{1,2}$/.test(w) && !/^(?:cm|km|mm|kg)$/.test(w) ? '<i class="m-v">' + w + '</i>' : esc(w);
   }
   function sup(raw) {
@@ -91,7 +95,7 @@
       if ((m = /^_([A-Za-z])(?![A-Za-z])/.exec(r))) { a.h += '<sub>' + letters(m[1]) + '</sub>'; a.e += 2; } /* x_B */
       else if (/^![^=]|^!$/.test(r) && a.k !== 'fn') { a.h += '!'; a.e++; }
       else if ((m = /^ᵢ/.exec(r))) { a.h += '<sub>' + letters('i') + '</sub>'; a.e++; }
-      else if ((m = /^[₀-₄]+/.exec(r))) { a.h += '<sub>' + m[0].replace(/./g, function (c) { return SUBS[c]; }) + '</sub>'; a.e += m[0].length; }
+      else if ((m = /^[₀-₉]+/.exec(r))) { a.h += '<sub>' + m[0].replace(/./g, function (c) { return SUBS[c]; }) + '</sub>'; a.e += m[0].length; }
       else if ((m = /^[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵐᵘ′″]+/.exec(r))) { a.h += sup(m[0]); a.e += m[0].length; a.p = true; }
       else if (r[0] === '^' && r[1] === '(' && (g = closeAt(s, a.e + 1)) > 0) { a.h += '<sup>' + run(s.slice(a.e + 2, g)) + '</sup>'; a.e = g + 1; a.p = true; }
       else if ((m = /^\^([-−]?)(\d+|[a-z])/.exec(r))) { a.h += '<sup>' + (m[1] ? '−' : '') + (/\d/.test(m[2]) ? m[2] : letters(m[2])) + '</sup>'; a.e += m[0].length; a.p = true; }
@@ -135,7 +139,8 @@
         if (d) i += d[0].length;
         continue;
       }
-      if (!side.length && (m = UNIT.exec(s.slice(i))) && !/[A-Za-z]/.test(s[i - 1] || '')) { out += m[0]; i += m[0].length; continue; }
+      if (chem && s.slice(i, i + 2) === '→[' && (d = s.indexOf(']', i)) > 0) { flush(); out += '<span class="m-ar"><small>' + esc(s.slice(i + 2, d)) + '</small>→</span>'; i = d + 1; continue; } /* →[t°]: a condition over the arrow */
+      if (!side.length && (m = (chem ? CUNIT : UNIT).exec(s.slice(i))) && !/[A-Za-z]/.test(s[i - 1] || '')) { out += m[0]; i += m[0].length; continue; }
       if (!side.length && /\d $/.test(s.slice(0, i)) && (m = /^(?:m|s)(?![A-Za-z(′])/.exec(s.slice(i)))) { out += m[0]; i += m[0].length; continue; } /* 28 m, 4 s */
       if ((m = /^`([^`]+)`/.exec(s.slice(i)))) { flush(); out += esc(m[1]); i += m[0].length; continue; } /* `x^2` is shown as typed */
       m = /^( ?)\/\1/.exec(s.slice(i));
@@ -157,9 +162,13 @@
     flush();
     return out;
   }
-  window.mathShow = function (str) {
+  window.mathShow = function (str, isChem) {
+    chem = isChem === true;
+    if (chem) str = String(str).replace(/ \((s|l|g|aq)\)/g, '\u00a0($1)').replace(/→ \?/g, '→\u00a0?'); /* a state stays with its formula */
     str = String(str == null ? '' : str).replace(/=\u0338/g, '≠');
-    return str ? '<span class="mx">' + run(str) + '</span>' : '';
+    str = str ? '<span class="mx">' + run(str) + '</span>' : '';
+    chem = false;
+    return str;
   };
 
   /* ---------- typed answers, drawn from the checker's own reading ---------- */

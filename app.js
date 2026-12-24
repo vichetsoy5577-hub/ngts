@@ -30,7 +30,7 @@
       cheers: ['ថ្ងៃនេះជាថ្ងៃល្អសម្រាប់រៀន។ គ្រូជឿជាក់លើអ្នក។', 'ខុសក៏មិនអីដែរ ព្រោះការខុសជួយឱ្យយើងរៀន។', 'រៀនម្តងបន្តិច ប៉ុន្តែរៀនរាល់ថ្ងៃ។ អ្នកធ្វើបាន។', 'ញញឹមសិន ហើយចាប់ផ្តើមទៅ។ យើងរីករាយដែលអ្នកមកវិញ។', 'ការខិតខំរបស់អ្នកថ្ងៃនេះ នឹងក្លាយជាភាពជោគជ័យថ្ងៃស្អែក។'],
       name: 'ឈ្មោះរបស់អ្នក', grade: 'ថ្នាក់ទី', cls: 'ក្រុម / ម៉ោងរៀន (មិនចាំបាច់)',
       start: 'ចាប់ផ្តើម', needName: 'សូមសរសេរឈ្មោះ និងជ្រើសថ្នាក់',
-      q: 'សំណួរ', cancel: 'បោះបង់', important: 'សំខាន់', username: 'ឈ្មោះអ្នកប្រើ', password: 'ពាក្យសម្ងាត់', password2: 'វាយពាក្យសម្ងាត់ម្តងទៀត', signup: 'បង្កើតគណនី', userHint: 'ឧទាហរណ៍ dara10 (៣ ដល់ ៣០ តួ គ្មានដកឃ្លា)', pwHint: 'យ៉ាងតិច ៤ តួ', pwMismatch: 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា', needLogin: 'សូមសរសេរឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់', badLogin: 'ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ', userTaken: 'ឈ្មោះអ្នកប្រើនេះមានគេប្រើហើយ', forgot: 'ភ្លេចពាក្យសម្ងាត់? សូមសួរគ្រូរបស់អ្នក។', students: 'សិស្ស', resetPw: 'ប្តូរពាក្យសម្ងាត់', newPw: 'ពាក្យសម្ងាត់ថ្មីរបស់',  mathHint: 'វាយស្វ័យគុណដោយ ^ ឬប៊ូតុងខាងក្រោម៖ x^2 = x²', factorHint: 'សរសេរជាផលគុណ ឧទាហរណ៍ (x + 2)(x − 3)', radHint: 'សរសេរជាទម្រង់សាមញ្ញបំផុត ឧទាហរណ៍ 4√2 ឬ (√6)/2 (គ្មាន √ នៅភាគបែង)', drawHint: 'គូសលើក្រឡា។ គ្រូនឹងពិនិត្យរូបរបស់អ្នក។', plotHint: 'ដៅចំណុច ឬគូសបន្ទាត់ និងរង្វង់លើក្រឡា។ គេពិនិត្យចម្លើយភ្លាមៗ។', conicHint: 'ជ្រើសឧបករណ៍ ប៉ារ៉ាបូល អេលីប ឬអ៊ីពែបូល រួចគូសលើក្រឡា។ បើលំហាត់សួរ ដៅចំណុច (ឧទាហរណ៍ កំណុំ) ផង។ គេពិនិត្យចម្លើយភ្លាមៗ។', eqHint: 'សរសេរសមីការពេញ ឧទាហរណ៍ y = 2x + 3 ឬ (x − 1)² + y² = 4', pointHint: 'សរសេរកូអរដោនេ ឧទាហរណ៍ (3, −2) ឬ (1/2, 5)', chapter: 'ជំពូកទី', lesson: 'មេរៀនទី', readLesson: 'អានមេរៀន', practice: 'លំហាត់', test: 'លំហាត់ជំពូក', goals: 'វត្ថុបំណង', def: 'និយមន័យ', rule: 'ជាទូទៅ', note: 'សម្គាល់', formulas: 'រូបមន្ត', example: 'លំហាត់គំរូ', showSol: 'បង្ហាញដំណោះស្រាយ', hideSol: 'លាក់ដំណោះស្រាយ', nowPractice: 'ឥឡូវធ្វើលំហាត់', moreEx: 'លំហាត់ផ្សេងទៀត', startHere: 'ចាប់ផ្តើមនៅទីនេះ', hello: 'សួស្តី', change: 'ប្តូរ', myGrade: 'ថ្នាក់របស់ខ្ញុំ', allGrades: 'គ្រប់ថ្នាក់',
+      q: 'សំណួរ', cancel: 'បោះបង់', important: 'សំខាន់', username: 'ឈ្មោះអ្នកប្រើ', password: 'ពាក្យសម្ងាត់', password2: 'វាយពាក្យសម្ងាត់ម្តងទៀត', signup: 'បង្កើតគណនី', userHint: 'ឧទាហរណ៍ dara10 (៣ ដល់ ៣០ តួ គ្មានដកឃ្លា)', pwHint: 'យ៉ាងតិច ៤ តួ', pwMismatch: 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា', needLogin: 'សូមសរសេរឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់', badLogin: 'ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ', userTaken: 'ឈ្មោះអ្នកប្រើនេះមានគេប្រើហើយ', forgot: 'ភ្លេចពាក្យសម្ងាត់? សូមសួរគ្រូរបស់អ្នក។', students: 'សិស្ស', resetPw: 'ប្តូរពាក្យសម្ងាត់', newPw: 'ពាក្យសម្ងាត់ថ្មីរបស់',  chemHint: 'វាយលេខធម្មតា៖ H2SO4 នឹងបង្ហាញជា H₂SO₄', caseHint: 'ពិនិត្យអក្សរធំ អក្សរតូច៖ NaCl មិនមែន NACL ឬ nacl ទេ', mathHint: 'វាយស្វ័យគុណដោយ ^ ឬប៊ូតុងខាងក្រោម៖ x^2 = x²', factorHint: 'សរសេរជាផលគុណ ឧទាហរណ៍ (x + 2)(x − 3)', radHint: 'សរសេរជាទម្រង់សាមញ្ញបំផុត ឧទាហរណ៍ 4√2 ឬ (√6)/2 (គ្មាន √ នៅភាគបែង)', drawHint: 'គូសលើក្រឡា។ គ្រូនឹងពិនិត្យរូបរបស់អ្នក។', plotHint: 'ដៅចំណុច ឬគូសបន្ទាត់ និងរង្វង់លើក្រឡា។ គេពិនិត្យចម្លើយភ្លាមៗ។', conicHint: 'ជ្រើសឧបករណ៍ ប៉ារ៉ាបូល អេលីប ឬអ៊ីពែបូល រួចគូសលើក្រឡា។ បើលំហាត់សួរ ដៅចំណុច (ឧទាហរណ៍ កំណុំ) ផង។ គេពិនិត្យចម្លើយភ្លាមៗ។', eqHint: 'សរសេរសមីការពេញ ឧទាហរណ៍ y = 2x + 3 ឬ (x − 1)² + y² = 4', pointHint: 'សរសេរកូអរដោនេ ឧទាហរណ៍ (3, −2) ឬ (1/2, 5)', chapter: 'ជំពូកទី', lesson: 'មេរៀនទី', readLesson: 'អានមេរៀន', practice: 'លំហាត់', test: 'លំហាត់ជំពូក', goals: 'វត្ថុបំណង', def: 'និយមន័យ', rule: 'ជាទូទៅ', note: 'សម្គាល់', formulas: 'រូបមន្ត', example: 'លំហាត់គំរូ', showSol: 'បង្ហាញដំណោះស្រាយ', hideSol: 'លាក់ដំណោះស្រាយ', nowPractice: 'ឥឡូវធ្វើលំហាត់', moreEx: 'លំហាត់ផ្សេងទៀត', startHere: 'ចាប់ផ្តើមនៅទីនេះ', hello: 'សួស្តី', change: 'ប្តូរ', myGrade: 'ថ្នាក់របស់ខ្ញុំ', allGrades: 'គ្រប់ថ្នាក់',
       all: 'ទាំងអស់', questions: 'សំណួរ', min: 'នាទី', gradeN: 'ថ្នាក់ទី',
       noEx: 'មិនទាន់មានលំហាត់សម្រាប់ថ្នាក់នេះទេ។', back: 'ត្រឡប់ក្រោយ',
       answered: 'បានឆ្លើយ', submit: 'ដាក់ស្នើ', sending: 'កំពុងផ្ញើ…',
@@ -62,7 +62,7 @@
       welcomeSub: 'Do exercises and see your score right away',
       name: 'Your name', grade: 'Grade', cls: 'Class or study time (optional)',
       start: 'Start', needName: 'Please type your name and choose your grade',
-      q: 'Question', cancel: 'Cancel', mathHint: 'Type powers with ^ or the buttons below: x^2 = x²', factorHint: 'Write it as a product, like (x + 2)(x − 3)', radHint: 'Simplest form', drawHint: 'Draw on the grid', plotHint: 'Plot on the grid', conicHint: 'Pick the parabola, ellipse or hyperbola tool and draw on the grid', eqHint: 'Write the whole equation', pointHint: 'Write the point, like (3, −2)', chapter: 'Chapter', lesson: 'Lesson', readLesson: 'Read the lesson', practice: 'Practice', test: 'Chapter test', goals: 'Goals', def: 'Definition', rule: 'In general', note: 'Note', formulas: 'Formulas', example: 'Worked example', showSol: 'Show solution', hideSol: 'Hide solution', nowPractice: 'Now practise', moreEx: 'More exercises', startHere: 'Start here', hello: 'Hello', change: 'Change', myGrade: 'My grade', allGrades: 'All grades',
+      q: 'Question', cancel: 'Cancel', chemHint: 'Type plain digits: H2SO4 shows as H₂SO₄', caseHint: 'Check capital and small letters: NaCl, not NACL', mathHint: 'Type powers with ^ or the buttons below: x^2 = x²', factorHint: 'Write it as a product, like (x + 2)(x − 3)', radHint: 'Simplest form', drawHint: 'Draw on the grid', plotHint: 'Plot on the grid', conicHint: 'Pick the parabola, ellipse or hyperbola tool and draw on the grid', eqHint: 'Write the whole equation', pointHint: 'Write the point, like (3, −2)', chapter: 'Chapter', lesson: 'Lesson', readLesson: 'Read the lesson', practice: 'Practice', test: 'Chapter test', goals: 'Goals', def: 'Definition', rule: 'In general', note: 'Note', formulas: 'Formulas', example: 'Worked example', showSol: 'Show solution', hideSol: 'Hide solution', nowPractice: 'Now practise', moreEx: 'More exercises', startHere: 'Start here', hello: 'Hello', change: 'Change', myGrade: 'My grade', allGrades: 'All grades',
       all: 'All', questions: 'questions', min: 'min', gradeN: 'Grade',
       noEx: 'No exercises for this grade yet.', back: 'Back',
       answered: 'Answered', submit: 'Submit', sending: 'Sending…',
@@ -90,7 +90,7 @@
     khmer: { km: 'ភាសាខ្មែរ', en: 'Khmer', icon: 'ក' },
     english: { km: 'ភាសាអង់គ្លេស', en: 'English', icon: 'Aa' },
     physics: { km: 'រូបវិទ្យា', en: 'Physics', icon: '⚛' },
-    chemistry: { km: 'គីមីវិទ្យា', en: 'Chemistry', icon: '⚗' },
+    chemistry: { km: 'គីមីវិទ្យា', en: 'Chemistry', icon: 'H₂O' },
     biology: { km: 'ជីវវិទ្យា', en: 'Biology', icon: '❦' }
   };
 
@@ -109,10 +109,12 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* Math display lives in mathshow.js. */
-  var mx = window.mathShow;
+  /* Chemistry pages set chem, so formulas and units are drawn upright. */
+  var CHEM = window.NGTS_CHEM, chem = false;
+  function mx(s) { return window.mathShow(s, chem); }
   /* A typed answer, drawn as math when it is math. */
   function ansHtml(q, given) {
-    return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, given)) || (q.type === 'long' ? esc(given) : mx(given));
+    return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, given)) || (q.type === 'long' ? esc(given) : mx(chem && q.type === 'short' ? CHEM.typed(given) : given));
   }
   function dataTable(rows) {
     return '<div class="tabwrap"><table class="dt">' + rows.map(function (r) {
@@ -442,16 +444,22 @@
         return '<a class="step" href="#ex-' + encodeURIComponent(id) + '"><span class="dot ' + kind + '">' + (kind === 'test' ? '★' : '✎') + '</span><span class="body"><div class="t">' + esc(tt[0]) + '</div>' +
           '<div class="meta">' + kmNum(e.count) + ' ' + esc(t('questions')) + (e.minutes ? ' · ' + kmNum(e.minutes) + ' ' + esc(t('min')) : '') + '</div></span>' + badge + '</a>';
       }
+      // One chapter is open at a time by default: the last one used, or the first in the list.
+      var openCh = load('openCh', ''), firstOpen = chapters.some(function (c) { return c.id === openCh; }) ? openCh : (chapters[0] || {}).id;
       var chapterHtml = chapters.map(function (c) {
         var tt = title(c);
+        var ids = c.lessons.reduce(function (a, l) { return a.concat(l.practice || []); }, []).concat(c.tests || []).filter(function (id) { return byId[id]; });
+        var done = ids.filter(bestFor).length;
         var rows = c.lessons.map(function (l) {
           var lt = title(l);
           return '<a class="step" href="#lesson-' + encodeURIComponent(l.id) + '"><span class="dot lesson">' + kmNum(l.n) + '</span><span class="body"><div class="t">' + esc(t('lesson')) + ' ' + kmNum(l.n) + ' · ' + esc(lt[0]) + '</div>' +
             '<div class="meta">' + esc(t('readLesson')) + '</div></span></a>' + (l.practice || []).map(function (id) { return exRow(id, 'prac'); }).join('');
         }).join('') + (c.tests || []).map(function (id) { return exRow(id, 'test'); }).join('');
-        return '<section class="card chap"><div class="chaphead"><span class="ico s-' + esc(c.subject) + '">' + esc((SUBJ[c.subject] || { icon: '✎' }).icon) + '</span><div><div class="muted" style="font-size:13px">' +
+        return '<details class="card chap" data-ch="' + esc(c.id) + '"' + (c.id === firstOpen ? ' open' : '') + '><summary class="chaphead"><span class="ico s-' + esc(c.subject) + '">' + esc((SUBJ[c.subject] || { icon: '✎' }).icon) + '</span><div><div class="muted" style="font-size:13px">' +
           esc(subjName(c.subject)) + ' · ' + esc(classLabel(c.grade, c.track)) + '</div><h2>' + (c.label === false ? '' : esc(c.label || (t('chapter') + ' ' + kmNum(c.n))) + ' · ') + esc(tt[0]) + '</h2>' +
-          (tt[1] ? '<div class="t2">' + esc(tt[1]) + '</div>' : '') + '</div></div><div class="steps">' + rows + '</div></section>';
+          (tt[1] ? '<div class="t2">' + esc(tt[1]) + '</div>' : '') +
+          (ids.length ? '<div class="prog"><i><b style="width:' + Math.round(100 * done / ids.length) + '%"></b></i>' + kmNum(done) + '/' + kmNum(ids.length) + '</div>' : '') +
+          '</div><svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="steps">' + rows + '</div></details>';
       }).join('');
       shown = shown.filter(function (e) { return !inChapter[e.id]; });
       var cards = shown.map(function (e) {
@@ -473,6 +481,7 @@
         chapterHtml + (cards ? (chapterHtml ? '<h2 style="margin-top:18px">' + esc(t('moreEx')) + '</h2>' : '') + '<div class="exlist">' + cards + '</div>' : (chapterHtml ? '' : '<div class="empty card">' + esc(t('noEx')) + '</div>')));
 
       document.getElementById('chg').onclick = logout;
+      [].forEach.call($app.querySelectorAll('.chap'), function (d) { d.ontoggle = function () { if (d.open) store('openCh', d.dataset.ch); }; });
       [].forEach.call($app.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { filter.subject = b.dataset.s; store('filter', filter); viewHome(); }; });
       [].forEach.call($app.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { saveClass(12, b.dataset.tr); }; });
       document.getElementById('cls').onclick = chooseClass;
@@ -484,6 +493,7 @@
     loading();
     api.get(id).then(function (d) {
       var ex = d.exercise, qs = d.questions || [];
+      chem = ex.subject === 'chemistry';
       var draftKey = 'draft_' + id, answers = load(draftKey, {});
       var tt = title(ex);
 
@@ -505,6 +515,11 @@
           inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
             '<div class="keys">' + kl.map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + (KEYS[k] || k) + '</button>'; }).join('') + '</div>' +
             '<div class="pv" id="pv' + q.n + '" aria-live="polite" hidden></div><div class="hint">' + (hk === 'mathHint' ? esc(t(hk)) : mx(t(hk))) + '</div>';
+        } else if (chem) { /* formulas and equations get + and →; number answers need no keys */
+          var fk = /រូបមន្ត|សមីការ/.test(q.question);
+          inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false"' + (fk ? '' : ' inputmode="decimal"') + '>' +
+            (/សមីការ/.test(q.question) ? '<div class="keys">' + ['+', '→', '(', ')'].map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + k + '</button>'; }).join('') + '</div>' : '') +
+            '<div class="pv" id="pv' + q.n + '" aria-live="polite" hidden></div>' + (fk ? '<div class="hint">' + mx(t('chemHint')) + '</div>' : '');
         } else if (ex.subject === 'math') {
           inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
             '<div class="keys">' + ['/', '−'].concat(Number(ex.grade) === 12 ? ['+', '∞'] : []).map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + (KEYS[k] || k) + '</button>'; }).join('') + '</div>' +
@@ -519,7 +534,7 @@
 
       render('<div class="exhead"><a class="back" href="#home">‹ ' + esc(t('back')) + '</a><h1>' + esc(tt[0]) + '</h1>' +
         '<div class="sub" style="margin:0">' + esc(subjName(ex.subject)) + ' · ' + esc(t('gradeN')) + ' ' + kmNum(ex.grade) + (tt[1] ? ' · ' + esc(tt[1]) : '') + '</div>' +
-        '<div class="progress"><i id="bar"></i></div></div>' + body +
+        '<div class="progress"><i id="bar"></i></div></div>' + (chem ? CHEM.masses() : '') + body +
         '<div class="submitbar"><div class="in"><span class="count" id="cnt"></span><button class="btn" id="send">' + esc(t('submit')) + '</button></div></div>');
 
       /* Shows the typed answer as real math, so the student sees what the fraction bar and the root cover. */
@@ -527,6 +542,7 @@
         var el = document.getElementById('pv' + n), q = qs.filter(function (x) { return String(x.n) === String(n); })[0];
         if (!el || !q) return;
         var v = String(answers[n] || ''), h = /[\/√^⁰¹²³⁴-⁹]|sqrt/.test(v) ? (q.type === 'short' ? mx(v) : mathShowTyped(q.type, v)) : '';
+        if (chem && q.type === 'short') h = /[A-Za-z]\s*[\d()₀-₉]|[→=]|->/.test(v) || CHEM.badCase(v) ? mx(CHEM.typed(v)) + (CHEM.badCase(v) ? '<div class="hint">' + esc(t('caseHint')) + '</div>' : '') : '';
         el.innerHTML = h ? '<span class="muted">' + esc(t('preview')) + '</span> ' + h : '';
         el.hidden = !h;
       }
@@ -570,7 +586,9 @@
         ask(missing ? t('confirmEmpty', kmNum(missing)) : t('confirmSend')).then(function (yes) {
         if (!yes) return;
         btn.disabled = true; btn.textContent = t('sending');
-        api.submit({ token: token, school: BRAND.id, name: student.name, grade: student.grade, track: student.track || '', className: student.className || '', exerciseId: id, answers: answers })
+        var sent = answers; /* chemistry: one standard spelling, so H₂O and H2O are marked the same */
+        if (chem) { sent = Object.assign({}, answers); qs.forEach(function (q) { if (q.type === 'short' && sent[q.n]) sent[q.n] = CHEM.send(sent[q.n], q.question); }); }
+        api.submit({ token: token, school: BRAND.id, name: student.name, grade: student.grade, track: student.track || '', className: student.className || '', exerciseId: id, answers: sent })
           .then(function (res) {
             var h = history();
             h.unshift({ id: id, title_en: ex.title_en, title_km: ex.title_km, score: res.score, max: res.max, pending: res.pending, at: Date.now() });
@@ -630,6 +648,9 @@
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
     if (b.vt) return varTable(b.vt);
     if (b.tb) return dataTable(b.tb);
+    if (b.pt) return CHEM.table(b.pt);
+    if (b.balls) return CHEM.balls(b.balls);
+    if (b.ph) return CHEM.ph();
     if (b.geo) return '<div class="fig">' + NGTS_DRAW.geo(b.geo) + '</div>';
     if (b.fig) return '<div class="fig">' + NGTS_DRAW.picture(b.fig[1], b.fig[0]) + '</div>';
     if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
@@ -641,6 +662,7 @@
   function viewLesson(id) {
     var f = findLesson(id);
     if (!f) { location.hash = '#home'; return; }
+    chem = f.c.subject === 'chemistry';
     var c = f.c, l = f.l, ct = title(c), lt = title(l), k = 0;
     var body = l.sections.map(function (sec) {
       return '<section class="card lesson' + (sec.important ? ' imp' : '') + '"><h2>' + (sec.important ? '<span class="impb">' + esc(t('important')) + '</span>' : '') + two(sec.h) + '</h2>' + sec.blocks.map(function (b) { return block(b, k++); }).join('') + '</section>';
@@ -720,6 +742,7 @@
     var back = '<a class="back" href="#teacher" id="tback">‹ ' + esc(t('back')) + '</a>';
     loading();
     post({ action: 'teacher_sub', code: tcode, submission_id: id }).then(function (d) {
+      chem = /គីមី/.test(d.sub.exercise);
       var s = d.sub, auto = 0, got = 0, wait = 0;
       var cards = (d.answers || []).map(function (a, i) {
         var cls, tag;
@@ -773,7 +796,7 @@
       var body;
       if (tTab === 'grade') {
         body = d.pending.length ? d.pending.map(function (p, i) {
-          var tx = split2(p.question);
+          chem = /គីមី/.test(p.exercise);
           return '<div class="card"><div class="qnum"><span>' + esc(p.name) + ' · ' + esc(classLabel(p.grade, p.track)) + (p.className ? ' · ' + esc(p.className) : '') + '</span><span>' + esc(p.exercise) + '</span></div>' +
             '<p class="qtext" style="font-size:15px">' + qhtml(p.question) + '</p>' + (p.type === 'draw' && p.answer ? NGTS_DRAW.picture(p.answer, p.grid) : '<div class="answerbox">' + esc(p.answer || t('none')) + '</div>') +
             (p.guide ? '<p class="ans muted">' + esc(t('guide')) + ': ' + esc(p.guide) + '</p>' : '') +
@@ -848,7 +871,7 @@
     render('<div class="toolpage"></div>');
     var el = $app.firstChild, me = student && student.username ? '_' + student.username : '';
     var ok = window.NGTS_TOOLS.view(name, {
-      el: el, t: t, mx: mx, km: kmNum, grade: student && student.grade,
+      el: el, t: t, mx: name === 'chem' ? function (s) { return window.mathShow(s, true); } : mx, km: kmNum, grade: student && student.grade,
       load: function (k, d) { return load('tool_' + k + me, d); }, store: function (k, v) { store('tool_' + k + me, v); },
       onResize: function (f) { toolResize = { el: el, run: f }; }
     });
@@ -857,7 +880,7 @@
 
   /* ---------- router ---------- */
   function route() {
-    setBanner();
+    setBanner(); chem = false;
     var h = location.hash.replace(/^#\/?/, '');
     var m = h.match(/^ex[-\/](.+)$/);
     if (m) return viewExercise(decodeURIComponent(m[1]));
