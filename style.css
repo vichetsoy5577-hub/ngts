@@ -441,9 +441,10 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 
 /* conic tool (conic.js) */
 .cn-in { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; }
-.cn-p { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.cn-p { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
 .cn-p b { margin-right: 2px; }
-.cn-p input { width: 58px; height: 40px; padding: 0 4px; text-align: center; font: inherit; font-size: 16px; border: 1px solid #c9d6e2; border-radius: 10px; background: #fff; color: var(--ink); }
+.cn-p input { width: 44px; height: 40px; padding: 0 2px; text-align: center; font: inherit; font-size: 16px; border: 1px solid #c9d6e2; border-radius: 10px; background: #fff; color: var(--ink); }
+.cn-br { flex-basis: 100%; height: 0; margin-top: -8px; }
 .cn-V b { color: #c2541d; } .cn-F b { color: #15803d; }
 .cn-in .cn-ax { width: 100%; margin: 0; }
 .cn-msg { min-height: 22px; margin: 6px 0; text-align: center; font-size: 14px; color: var(--bad); }
