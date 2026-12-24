@@ -504,6 +504,9 @@ window.NGTS_CHAPTERS = [
     ] }
   };
   function lesson(p, n, title, goals, secs, practice) {
+    /* after the first section: the student builds the curve from V, F and the axis; the social track only learns curves centred at O */
+    var own = { h: 'សង់' + title + 'ដោយខ្លួនឯង', blocks: [{ lab: 'conic:' + ['par', 'ell', 'hyp'][n - 1] + (p === 'M12H' ? ':o' : '') }] };
+    secs = [secs[0], own].concat(secs.slice(1));
     return { id: p + '-C2-L' + n, n: n, title_km: title, goals: goals, sections: secs, practice: practice };
   }
   window.NGTS_CHAPTERS.push({
@@ -2002,3 +2005,21 @@ window.NGTS_CHAPTERS.sort(function (a, b) { return a.grade - b.grade || a.n - b.
   });
 })();
 
+
+/* ---------- the graph tool at the end of the lessons about functions and their graphs ---------- */
+(function () {
+  var at = {
+    'M9-C10-L1': '2x − 1;ax + b;3x − 2y + 6 = 0', 'M9-C11-L1': 'x + y = 4 & 2x − y = −1;x + 2 & −x + 4',
+    'M10-C4-L4': 'y > x + 1;2x − 3y + 6 > 0;x² + y² ≤ 9 & y > x', 'M10-C6-L1': 'x² − 4;2x + 1;x³ − 3x', 'M10-C6-L2': 'x² − 2x − 3;a(x − p)² + q;−x² + 4x', 'M10-C6-L3': '1/x;2/(x − 1) + 3;√(x + 2)',
+    'M12S-C1-L2': '1/(x − 2);(x² − 1)/(x − 1);|x|/x', 'M12H-C1-L2': '1/(x − 2);(x² − 1)/(x − 1);|x|/x',
+    'M12S-C3-L3': 'x³ − 3x;x² & 2x − 1', 'M12H-C3-L2': 'x³ − 3x;x² & 2x − 1',
+    L1: 'x³ − 3x;x⁴ − 2x²;x² − 4x + 3', L2: '(x² + 1)/x;(2x − 1)/(x − 1);x³ − 3x²', L3: 'e^x & ln x;e^x − x;ln(x)/x',
+    L4: '(2x − 1)/(x − 1);x + 1/x;(x² − 3x + 6)/(x − 2)', L5: 'e^x − x;x − ln x;(x − 1)e^x', L6: 'x³ − 3x + 1;x⁴ − 2x²;(x + 1)/(x − 2);(ax + b)/(x − c)'
+  };
+  window.NGTS_CHAPTERS.forEach(function (c) {
+    c.lessons.forEach(function (l) {
+      var list = at[l.id] || (/^(M12S-C6|M12H-C5)$/.test(c.id) && at['L' + l.n]);
+      if (list) l.sections = l.sections.concat({ h: 'គូរក្រាប ហើយមើលដោយខ្លួនឯង', blocks: [{ p: 'វាយអនុគមន៍ដែលអ្នកចង់គូរ។ អក្សរដូចជា a , b មានរបារសម្រាប់អូស។ ចុចលើខ្សែកោង ដើម្បីមើលកូអរដោនេ។' }, { lab: 'graph:' + list }] });
+    });
+  });
+})();

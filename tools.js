@@ -5,7 +5,7 @@
  */
 (function () {
   var INK = '#12263a', BLUE = '#0b63a8', GRID = '#e3ebf3', AXIS = '#8fa3b6';
-  var COLORS = ['#0b63a8', '#c2410c', '#15803d', '#7e22ce'];
+  var COLORS = ['#0b63a8', '#c2410c', '#15803d', '#7e22ce', '#be185d', '#0f766e'];
 
   function round(v, d) { var p = Math.pow(10, d == null ? 2 : d), r = Math.round(v * p) / p; return r === 0 ? 0 : r; }
   function txt(v, d) { return String(round(v, d)).replace('-', '−'); }
@@ -19,7 +19,7 @@
   function Pane(el, on, scale) {
     var me = this;
     me.el = el; me.on = on; me.s = scale || 32; me.grid = true;
-    me.w = Math.max(280, el.clientWidth); me.h = Math.round(Math.min(me.w * 1.05, 480));
+    me.w = Math.max(280, el.clientWidth); me.h = Math.round(Math.min(me.w * (on.ratio || 1.05), 480));
     me.ox = me.w / 2; me.oy = me.h / 2;
     var touches = {}, held = null, start = null, moved = false, pinch = 0;
     function at(e) {
@@ -432,7 +432,7 @@
   /* Turns text such as "2x² − 3x + 1" or "ln(x)/x" into { f(x, letters), letters:[…] }. Returns null when it cannot be read. */
   function compile(src) {
     var sup = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
-    var s = String(src).toLowerCase().replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=/, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/[÷:]/g, '/')
+    var s = String(src).toLowerCase().replace(/^\s*(y|[f-h]\s*\(\s*x\s*\))\s*=/, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/[÷:]/g, '/')
       .replace(/[⁰¹²³⁴-⁹]+/g, function (m) { return '^' + m.split('').map(function (c) { return sup[c]; }).join(''); }).replace(/ˣ/g, '^x').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim();
     var toks = [], letters = {}, m, i = 0, inAbs = 0;
     while (s) {
@@ -478,6 +478,56 @@
     }
     try { if (!toks.length) return null; var f = sum(); if (i !== toks.length) return null; return { f: f, letters: Object.keys(letters).sort() }; } catch (x) { return null; }
   }
+  /* One line of the graph tool: a function y = f(x), or an equation or inequality in x and y such as x² + y² = 9, x = 2 or y > x + 1.
+   * The second kind comes back as {rel: '=', '<' or '>', edge: true when the border belongs to it, F(x, y, letters)}. */
+  function readLine(src) {
+    var all = String(src).replace(/<=/g, '≤').replace(/>=/g, '≥'), s = all.replace(/^\s*(y|[f-h]\s*\(\s*x\s*\))\s*=/i, ''), p = s.split(/([=<>≤≥])/), c, a, b, L;
+    if (p.length === 1) { c = compile(s); return c && c.letters.indexOf('y') < 0 ? c : c && s !== all ? relation('=', compile('y'), c) : null; }
+    if (p.length !== 3) return null;
+    if (s !== all) return null;
+    a = compile(p[0]); b = compile(p[2]);
+    return a && b ? relation(p[1], a, b) : null;
+  }
+  function relation(op, a, b) {
+    var names = {}; a.letters.concat(b.letters).forEach(function (n) { if (n !== 'y') names[n] = 1; });
+    return { rel: op === '≤' ? '<' : op === '≥' ? '>' : op, edge: op !== '<' && op !== '>', letters: Object.keys(names).sort(),
+      F: function (x, y, L) { var M = { y: y }; for (var n in L) if (n !== 'y') M[n] = L[n]; return a.f(x, M) - b.f(x, M); } };
+  }
+  /* straight lines that the curve comes close to: {x: 1}, or {a: 1, b: 0} for y = ax + b */
+  function asymptotes(g, x0, x1) {
+    var out = [], n = 600, h = (x1 - x0) / n, inv = function (x) { return 1 / g(x); }, c = zeros(inv, x0 + h / 7, x1 + h / 7, n), i, k, x, y, l, r, m;
+    for (i = 1; i < n; i++) {
+      x = x0 + i * h + h / 7; y = g(x);
+      if (isFinite(y) !== isFinite(g(x + h))) {
+        l = isFinite(y) ? x : x + h; r = isFinite(y) ? x + h : x;
+        for (k = 0; k < 50; k++) { m = (l + r) / 2; if (isFinite(g(m))) l = m; else r = m; }
+        c.push(l);
+      } else if (Math.abs(y) > Math.abs(g(x - h)) && Math.abs(y) >= Math.abs(g(x + h)) && y * g(x - h) > 0 && y * g(x + h) > 0) {
+        l = x - h; r = x + h;
+        for (k = 0; k < 90; k++) { m = (r - l) / 3; if (Math.abs(g(l + m)) > Math.abs(g(r - m))) r -= m; else l += m; }
+        c.push((l + r) / 2);
+      }
+    }
+    c.forEach(function (p) {
+      var near = Math.round(p * 1e4) / 1e4; if (Math.abs(near - p) < 1e-7) p = near;
+      var ok = [1, -1].some(function (s) { var d = [1e-3, 1e-5, 1e-7].map(function (e) { return Math.abs(g(p + s * e)); }); return isFinite(d[0] + d[1] + d[2]) && d[1] - d[0] > 1 && d[2] - d[1] > 0.9 * (d[1] - d[0]); });
+      if (ok && !out.some(function (o) { return Math.abs(o.x - p) < 1e-4; })) out.push({ x: p });
+    });
+    if (out.length > 12) out = [];
+    [1, -1].forEach(function (s) {
+      var X = 1e4 * s, a = (g(2 * X) - g(X)) / X, b = g(X) - a * X, tidy = function (v) { var t = Math.round(v * 200) / 200; return Math.abs(t - v) < 2e-3 ? t : v; };
+      if (!isFinite(a) || !isFinite(b) || !(Math.abs(g(5 * X) - (a * 5 * X + b)) < 1e-2)) return;
+      a = Math.abs(Math.round(a * 1e4) / 1e4 - a) < 1e-6 ? Math.round(a * 1e4) / 1e4 : a; b = tidy(b);
+      if ([0.37, 1.9, 2.3, 3.1].every(function (t) { var v = g(t * s); return !isFinite(v) || Math.abs(v - a * t * s - b) < 1e-3; })) return;
+      if (!out.some(function (o) { return o.x == null && Math.abs(o.a - a) < 1e-4 && Math.abs(o.b - b) < 1e-2; })) out.push({ a: a, b: b });
+    });
+    return out;
+  }
+  function lineText(o) {
+    if (o.x != null) return 'x = ' + txt(o.x);
+    var a = txt(o.a), b = txt(Math.abs(o.b));
+    return 'y = ' + (a === '0' ? txt(o.b) : (a === '1' ? '' : a === '−1' ? '−' : a) + 'x' + (b === '0' ? '' : (o.b < 0 ? ' − ' : ' + ') + b));
+  }
   /* zeros of g between x0 and x1, found where the sign changes; jumps at a pole are not zeros */
   function zeros(g, x0, x1, n) {
     var out = [], h = (x1 - x0) / n, a = x0, fa = g(a), i, b, fb, l, r, fl, k, m, fm;
@@ -497,24 +547,26 @@
     var h = (x1 - x0) / n, d = function (x) { return (g(x + 1e-5) - g(x - 1e-5)) / 2e-5; };
     return zeros(d, x0 + h / 3, x1 + h / 3, n).filter(function (x) { return isFinite(g(x)); }).map(function (x) { return { x: x, max: g(x) > g(x + h / 4) }; });
   }
-  var EXAMPLES = [['2x + 1'], ['x² − 4'], ['ax² + bx + c'], ['1/x'], ['√x'], ['|x| − 2'], ['sin x', 'cos x'], ['eˣ', 'ln x'], ['(x² + 1)/x', 'x']];
-  var KEYS = ['x', '²', '^', '√(', '(', ')', '/', '−', '|', 'π', 'sin ', 'cos ', 'ln ', 'e^'];
+  var EXAMPLES = [['2x + 1'], ['x² − 4'], ['ax² + bx + c'], ['1/x'], ['√x'], ['|x| − 2'], ['sin x', 'cos x'], ['eˣ', 'ln x'], ['(x² + 1)/x'], ['x² + y² = 9'], ['y > x + 1', 'y ≤ 3']];
+  var KEYS = ['x', 'y', '=', '²', '^', '√(', '(', ')', '/', '−', '|', 'π', 'sin ', 'cos ', 'ln ', 'e^', '≤', '≥'];
 
+  /* ctx.start: a small version for a lesson or an exercise, with its own list of examples [[lines], ...] and nothing saved */
   function viewGraph(ctx) {
-    var saved = ctx.load('graph', null) || {}, fs = Array.isArray(saved.fs) && saved.fs.length ? saved.fs.slice(0, 4) : ['x² − 4'], L = saved.L || {}, C = [], trace = null, focus = 0, showTable = false;
-    ctx.el.innerHTML = head(ctx, 'គូរក្រាបអនុគមន៍', 'វាយអនុគមន៍ ហើយមើលក្រាប ឫស អតិបរមា និងចំណុចប្រសព្វ។') +
-      '<div class="card tool"><div id="fxs"></div><div class="gkeys">' + KEYS.map(function (k) { return '<button type="button" data-key="' + esc(k) + '">' + esc(k.trim()) + '</button>'; }).join('') + '</div><div id="sliders"></div>' +
-      '<div class="pane" id="pane"></div><div class="tbar">' + iconBtn('zoomin', 'ពង្រីក') + iconBtn('zoomout', 'បង្រួម') + iconBtn('home', 'មើលកណ្តាល') + iconBtn('png', 'រក្សាទុកជារូបភាព') + '<button type="button" class="chip" id="tab">តារាងតម្លៃ</button></div><div id="gtab"></div></div>' +
-      '<div class="card"><h2>ឧទាហរណ៍</h2><div class="chips">' + EXAMPLES.map(function (e, i) { return '<button type="button" class="chip" data-ex="' + i + '">' + e.map(function (f) { return ctx.mx('y = ' + f); }).join(' , ') + '</button>'; }).join('') + '</div></div>' +
+    var small = !!ctx.start, samples = small ? ctx.start : EXAMPLES, saved = ctx.load('graph', null) || {}, fs = Array.isArray(saved.fs) && saved.fs.length ? saved.fs.slice(0, 6) : small ? (samples[0] || ['']).slice() : ['x² − 4'], L = saved.L || {}, C = [], trace = null, focus = 0, showTable = false;
+    var board = '<div id="fxs"></div><div class="gkeys">' + KEYS.map(function (k) { return '<button type="button" data-key="' + esc(k) + '">' + esc(k.trim()) + '</button>'; }).join('') + '</div><div id="sliders"></div>' +
+      '<div class="pane" id="pane"></div><div class="tbar">' + iconBtn('zoomin', 'ពង្រីក') + iconBtn('zoomout', 'បង្រួម') + iconBtn('home', 'មើលកណ្តាល') + iconBtn('png', 'រក្សាទុកជារូបភាព') + '<button type="button" class="chip" id="tab">តារាងតម្លៃ</button></div><div id="gtab"></div>';
+    var chips = '<div class="chips">' + samples.map(function (e, i) { return e.join('') ? '<button type="button" class="chip" data-ex="' + i + '">' + e.map(function (f) { return ctx.mx(/[=<>≤≥]/.test(f) ? f : 'y = ' + f); }).join(' , ') + '</button>' : ''; }).join('') + '</div>';
+    ctx.el.innerHTML = small ? '<div class="labt">គូរក្រាបដោយខ្លួនឯង ៖ វាយអនុគមន៍ រួចមើលក្រាប</div>' + (samples.length > 1 ? chips : '') + board + '<div id="gval" class="gval"></div>' :
+      head(ctx, 'គូរក្រាបអនុគមន៍', 'វាយអនុគមន៍ ហើយមើលក្រាប ឫស អតិបរមា អាស៊ីមតូត និងចំណុចប្រសព្វ។') + '<div class="card tool">' + board + '</div><div class="card"><h2>ឧទាហរណ៍</h2>' + chips + '</div>' +
       '<div class="card"><h2>អ្វីដែលឃើញលើក្រាប</h2><div id="gval" class="gval"></div></div>';
     var q = function (s) { return ctx.el.querySelector(s); };
-    var pane = new Pane(q('#pane'), { draw: draw, tap: tap }, 32);
+    var pane = new Pane(q('#pane'), { draw: draw, tap: tap, ratio: small ? 0.85 : 0 }, small ? 26 : 32);
     function val(i) { return function (x) { return C[i].f(x, L); }; }
     function rows() {
       q('#fxs').innerHTML = fs.map(function (f, i) {
-        return '<div class="fxrow"><span class="sw" style="background:' + COLORS[i] + '"></span><label for="fx' + i + '">y =</label><input id="fx' + i + '" data-fx="' + i + '" value="' + esc(f) + '" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">' +
+        return '<div class="fxrow"><span class="sw" style="background:' + COLORS[i] + '"></span><label for="fx' + i + '">' + (/[=<>≤≥]/.test(f) ? '' : 'y =') + '</label><input id="fx' + i + '" data-fx="' + i + '" value="' + esc(f) + '" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="2x + 1"' + (small ? ' aria-label="អនុគមន៍"' : '') + '>' +
           (fs.length > 1 ? '<button type="button" class="tbtn sm" data-rm="' + i + '" aria-label="លុប">' + icon('clear') + '</button>' : '') + '</div><p class="fxerr" id="er' + i + '" hidden>មិនទាន់អានបានទេ។ ឧទាហរណ៍៖ 2x + 1</p>';
-      }).join('') + (fs.length < 4 ? '<button type="button" class="linkbtn" id="addfx">+ បន្ថែមអនុគមន៍</button>' : '');
+      }).join('') + (fs.length < 6 ? '<button type="button" class="linkbtn" id="addfx">+ បន្ថែមអនុគមន៍</button>' : '');
     }
     function sliders() {
       var names = {}; C.forEach(function (c) { if (c) c.letters.forEach(function (n) { names[n] = 1; }); });
@@ -523,8 +575,8 @@
       q('#sliders').innerHTML = list.map(function (n) { return '<label class="sl"><i>' + n + '</i><input type="range" min="-5" max="5" step="0.1" value="' + L[n] + '" data-l="' + n + '"><b id="v_' + n + '">' + txt(L[n]) + '</b></label>'; }).join('');
     }
     function update() {
-      C = fs.map(compile); trace = null;
-      fs.forEach(function (f, i) { q('#er' + i).hidden = !!C[i] || !f.trim(); });
+      C = fs.map(readLine); trace = null;
+      fs.forEach(function (f, i) { q('#er' + i).hidden = !!C[i] || !f.trim(); q('#fx' + i).previousSibling.textContent = /[=<>≤≥]/.test(f) ? '' : 'y ='; });
       sliders(); pane.draw(); info(); table(); ctx.store('graph', { fs: fs, L: L });
     }
     function edge(g, good, bad) { /* where the curve stops, for example x = 0 for √x */
@@ -547,12 +599,33 @@
     function found() { /* special points of each curve inside the view */
       var a = pane.point(0, 0).x, b = pane.point(pane.w, 0).x, n = 600;
       return C.map(function (c, i) {
-        if (!c) return null; var g = val(i), z = zeros(g, a, b, n), y0 = g(0);
-        return { roots: z.length > 12 ? [] : z, y0: isFinite(y0) ? y0 : null, turns: turns(g, a, b, n).slice(0, 12), meet: C.map(function (d, j) { if (j <= i || !d) return []; var h = val(j); return zeros(function (x) { return g(x) - h(x); }, a, b, n).slice(0, 8); }) };
+        if (!c || c.rel) return null; var g = val(i), z = zeros(g, a, b, n), y0 = g(0);
+        return { roots: z.length > 12 ? [] : z, y0: isFinite(y0) ? y0 : null, turns: turns(g, a, b, n).slice(0, 12), lines: asymptotes(g, a, b), meet: C.map(function (d, j) { if (j <= i || !d || d.rel) return []; var h = val(j); return zeros(function (x) { return g(x) - h(x); }, a, b, n).slice(0, 8); }) };
       });
     }
+    /* an equation or inequality in x and y: the plane is cut into small squares and the border is drawn where F changes sign */
+    function region(c, color) {
+      var k = 4, nx = Math.ceil(pane.w / k), ny = Math.ceil(pane.h / k), v = [], i, j, d = '', fill = '', from, now, F = function (px, py) { return c.F((px - pane.ox) / pane.s, (pane.oy - py) / pane.s, L); };
+      for (j = 0; j <= ny; j++) { v[j] = []; for (i = 0; i <= nx; i++) v[j][i] = F(i * k + 0.013, j * k + 0.017); }
+      function cut(a, b) { return a / (a - b); }
+      for (j = 0; j < ny; j++) {
+        from = -1;
+        for (i = 0; i <= nx; i++) {
+          now = i < nx && c.rel !== '=' && (c.rel === '<' ? v[j][i] + v[j + 1][i + 1] < 0 : v[j][i] + v[j + 1][i + 1] > 0);
+          if (now && from < 0) from = i; if (!now && from >= 0) { fill += 'M' + from * k + ' ' + j * k + 'H' + i * k + 'v' + k + 'H' + from * k + 'z'; from = -1; }
+          if (i === nx) continue;
+          var a = v[j][i], b = v[j][i + 1], e = v[j + 1][i + 1], g = v[j + 1][i], p = [];
+          if (!isFinite(a + b + e + g)) continue;
+          if (a * b < 0) p.push([i + cut(a, b), j]); if (b * e < 0) p.push([i + 1, j + cut(b, e)]); if (g * e < 0) p.push([i + cut(g, e), j + 1]); if (a * g < 0) p.push([i, j + cut(a, g)]);
+          if (p.length < 2 || Math.abs(F((p[0][0] + p[1][0]) / 2 * k + 0.013, (p[0][1] + p[1][1]) / 2 * k + 0.017)) > Math.max(Math.abs(a), Math.abs(b), Math.abs(e), Math.abs(g))) continue;
+          for (a = 0; a + 1 < p.length; a += 2) if (c.edge || (Math.abs(p[a][0] - p[a + 1][0]) > Math.abs(p[a][1] - p[a + 1][1]) ? i : j) % 4 < 2) d += 'M' + n1(p[a][0] * k) + ' ' + n1(p[a][1] * k) + 'L' + n1(p[a + 1][0] * k) + ' ' + n1(p[a + 1][1] * k);
+        }
+      }
+      return (fill ? '<path d="' + fill + '" fill="' + color + '" opacity="0.16"/>' : '') + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + 2.4 + '" stroke-linecap="round"/>';
+    }
+    function dash(o, color) { return '<path d="' + (o.x != null ? 'M' + n1(pane.X(o.x)) + ' 0V' + pane.h : 'M0 ' + n1(pane.Y(o.a * pane.point(0, 0).x + o.b)) + 'L' + pane.w + ' ' + n1(pane.Y(o.a * pane.point(pane.w, 0).x + o.b))) + '" fill="none" stroke="' + color + '" stroke-width="1.300" stroke-dasharray="6 5" opacity="0.75"/>'; }
     function draw() {
-      var S = found(), out = C.map(function (c, i) { return c ? curve(val(i), COLORS[i]) : ''; }).join('');
+      var S = found(), out = C.map(function (c, i) { return !c ? '' : c.rel ? region(c, COLORS[i]) : S[i].lines.map(function (o) { return dash(o, COLORS[i]); }).join('') + curve(val(i), COLORS[i]); }).join('');
       S.forEach(function (s, i) {
         if (!s) return; var g = val(i);
         s.roots.forEach(function (x) { out += dot(x, 0, COLORS[i]); }); s.turns.forEach(function (p) { out += dot(p.x, g(p.x), COLORS[i]); });
@@ -563,19 +636,21 @@
     }
     function tap(p) {
       var best = null, bd = 60;
-      C.forEach(function (c, i) { if (!c) return; var y = val(i)(p.x), d = Math.abs(pane.Y(y) - p.py); if (d < bd) { bd = d; best = { i: i, x: p.x, y: y }; } });
+      C.forEach(function (c, i) { if (!c || c.rel) return; var y = val(i)(p.x), d = Math.abs(pane.Y(y) - p.py); if (d < bd) { bd = d; best = { i: i, x: p.x, y: y }; } });
       if (best) { var x = Math.round(best.x * 4) / 4; if (Math.abs(x - best.x) * pane.s < 8 && isFinite(val(best.i)(x))) { best.x = x; best.y = val(best.i)(x); } }
       trace = best; pane.draw();
     }
     function info() {
       var out = '';
       found().forEach(function (s, i) {
+        if (C[i] && C[i].rel) out += '<h3 style="color:' + COLORS[i] + '">' + ctx.mx(fs[i]) + '</h3>';
         if (!s) return; var g = val(i), pt = function (x) { return '(' + txt(x) + ', ' + txt(g(x)) + ')'; }, r = [];
         if (s.roots.length) r.push(['ប្រសព្វអ័ក្ស x ត្រង់', s.roots.map(function (x) { return 'x = ' + txt(x); }).join(' ; ')]);
         if (s.y0 != null) r.push(['ប្រសព្វអ័ក្ស y ត្រង់', 'y = ' + txt(s.y0)]);
         var mx = s.turns.filter(function (p) { return p.max; }), mn = s.turns.filter(function (p) { return !p.max; });
         if (mx.length) r.push(['ចំណុចអតិបរមា', mx.map(function (p) { return pt(p.x); }).join(' ; ')]);
         if (mn.length) r.push(['ចំណុចអប្បបរមា', mn.map(function (p) { return pt(p.x); }).join(' ; ')]);
+        if (s.lines.length) r.push(['អាស៊ីមតូត', s.lines.map(lineText).join(' ; ')]);
         s.meet.forEach(function (m, j) { if (m.length) r.push(['ប្រសព្វក្រាបទី ' + (j + 1), m.map(pt).join(' ; ')]); });
         out += '<h3 style="color:' + COLORS[i] + '">' + ctx.mx('y = ' + fs[i].replace(/^\s*y\s*=\s*/, '')) + '</h3>' + r.map(function (k) { return '<div><span>' + k[0] + '</span><b>' + esc(k[1]) + '</b></div>'; }).join('');
       });
@@ -585,7 +660,7 @@
       q('#tab').classList.toggle('on', showTable); if (!showTable) { q('#gtab').innerHTML = ''; return; }
       var xs = [-4, -3, -2, -1, 0, 1, 2, 3, 4], cell = function (v) { return isFinite(v) ? txt(v) : '||'; };
       q('#gtab').innerHTML = '<div class="tabwrap"><table class="dt"><tr><th>x</th>' + xs.map(function (x) { return '<td>' + txt(x) + '</td>'; }).join('') + '</tr>' +
-        C.map(function (c, i) { return c ? '<tr><th style="color:' + COLORS[i] + '">y</th>' + xs.map(function (x) { return '<td>' + cell(val(i)(x)) + '</td>'; }).join('') + '</tr>' : ''; }).join('') + '</table></div>';
+        C.map(function (c, i) { return c && !c.rel ? '<tr><th style="color:' + COLORS[i] + '">y</th>' + xs.map(function (x) { return '<td>' + cell(val(i)(x)) + '</td>'; }).join('') + '</tr>' : ''; }).join('') + '</table></div>';
     }
     var later = 0;
     function soon() { clearTimeout(later); later = setTimeout(function () { if (document.body.contains(pane.el)) info(); }, 150); }
@@ -603,9 +678,9 @@
         inp.value = inp.value.slice(0, a) + d.key + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + d.key.length, a + d.key.length); fs[+inp.dataset.fx] = inp.value; update();
       } else if (d.rm) { fs.splice(+d.rm, 1); focus = 0; rows(); update(); }
       else if (b.id === 'addfx') { fs.push(''); rows(); update(); q('#fx' + (fs.length - 1)).focus(); }
-      else if (d.ex) { fs = EXAMPLES[+d.ex].slice(); L = {}; q('#sliders').dataset.k = ''; focus = 0; rows(); update(); pane.home(32); window.scrollTo(0, 0); }
+      else if (d.ex) { fs = samples[+d.ex].slice(); L = {}; q('#sliders').dataset.k = ''; focus = 0; rows(); update(); pane.home(small ? 26 : 32); if (!small) window.scrollTo(0, 0); }
       else if (b.id === 'tab') { showTable = !showTable; table(); }
-      else if (d.act === 'zoomin') pane.zoom(1.25); else if (d.act === 'zoomout') pane.zoom(0.8); else if (d.act === 'home') pane.home(32); else if (d.act === 'png') pane.savePng('graph');
+      else if (d.act === 'zoomin') pane.zoom(1.25); else if (d.act === 'zoomout') pane.zoom(0.8); else if (d.act === 'home') pane.home(small ? 26 : 32); else if (d.act === 'png') pane.savePng('graph');
     };
     ctx.onResize(function () { pane.resize(); });
     rows(); update();
@@ -669,9 +744,15 @@
 
   /* cards on the home page */
   var LIST = [['geo', 'ក្តារធរណីមាត្រ', 'គូររូប វាស់មុំ និងប្រវែង', 'M4 16 L10 4 L16 16 Z'], ['graph', 'គូរក្រាប', 'មើលក្រាបអនុគមន៍', 'M3 3V17H17M5 13C8 13 8 5 11 5S13 10 17 10'], ['quick', 'ហាត់រហ័ស', '១០ សំណួរថ្មីរាល់ពេល', 'M11 2 4 11h5l-1 7 8-10h-5z'], ['chem', 'ឧបករណ៍គីមី', 'តារាងខួប ម៉ាសម៉ូល ថ្លឹងសមីការ', 'M7 2h6M8 2v6L3.500 16a1.500 1.500 0 0 0 1.300 2h10.400a1.500 1.500 0 0 0 1.300-2L12 8V2M6 13h8']];
+  var CONIC = ['conic', 'សង់កោនិក', 'ដាក់ V , F និងអ័ក្ស មើលប៉ារ៉ាបូល អេលីប អ៊ីពែបូល', 'M10 5C15.500 5 18.500 7.200 18.500 10S15.500 15 10 15 1.500 12.800 1.500 10 4.500 5 10 5M6 10h.01M14 10h.01'];
   window.NGTS_TOOLS = {
-    cards: function () { return '<section class="tools"><h2>ឧបករណ៍រៀន</h2><div class="toolrow">' + LIST.map(function (l) { return '<a class="toolcard t-' + l[0] + '" href="#tool-' + l[0] + '"><i aria-hidden="true"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="' + l[3] + '"/></svg></i><b>' + l[1] + '</b><span>' + l[2] + '</span></a>'; }).join('') + '</div></section>'; },
-    view: function (name, ctx) { var f = { geo: viewGeo, graph: viewGraph, quick: viewQuick, chem: function (c) { window.NGTS_CHEM.view(c, head); } }[name]; if (f) f(ctx); return !!f; },
-    compile: compile, zeros: zeros, geoValues: geoValues
+    cards: function (grade) { return '<section class="tools"><h2>ឧបករណ៍រៀន</h2><div class="toolrow' + (grade === 12 ? ' five' : '') + '">' + (grade === 12 ? [CONIC].concat(LIST) : LIST).map(function (l) { return '<a class="toolcard t-' + l[0] + '" href="#tool-' + l[0] + '"><i aria-hidden="true"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="' + l[3] + '"/></svg></i><b>' + l[1] + '</b><span>' + l[2] + '</span></a>'; }).join('') + '</div></section>'; },
+    view: function (name, ctx) { var f = { geo: viewGeo, graph: viewGraph, quick: viewQuick, chem: function (c) { window.NGTS_CHEM.view(c, head); }, conic: function (c) { window.NGTS_CONIC.view(c, head); } }[name]; if (f) f(ctx); return !!f; },
+    /* the graph tool inside a lesson or an exercise; list: 'x² − 4;sin x & cos x', the first one is drawn at the start */
+    graph: function (el, mx, list) {
+      viewGraph({ el: el, mx: mx, start: String(list || '').split(';').map(function (e) { return e.split('&').map(function (f) { return f.trim(); }); }), load: function (k, d) { return d; }, store: function () {},
+        onResize: function (f) { if (window.ResizeObserver) new ResizeObserver(f).observe(el); } });
+    },
+    compile: compile, readLine: readLine, asymptotes: asymptotes, zeros: zeros, geoValues: geoValues
   };
 })();

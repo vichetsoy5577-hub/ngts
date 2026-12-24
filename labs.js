@@ -2,7 +2,9 @@
  * {lab: 'circle'}   angle on the unit circle with its sin, cos and tan
  * {lab: 'move:t'}   a triangle and its image: t translation, s reflection, r rotation about O, h dilation with centre O
  * {lab: 'line'}     the line y = ax + b with sliders for a and b
- * {lab: 'centers'}  the special lines of a triangle and the point where they meet */
+ * {lab: 'centers'}  the special lines of a triangle and the point where they meet
+ * {lab: 'conic:par'} the conic tool of conic.js ('par', 'ell' or 'hyp'; ':o' at the end keeps its exercises centred at O)
+ * {lab: 'graph:x² − 4;1/x'} the graph tool of tools.js with these examples */
 (function () {
   'use strict';
   var EXACT = {
@@ -144,5 +146,5 @@
     draw();
   }
 
-  window.NGTS_LAB = { bind: function (el, mx) { var n = el.dataset.lab; if (n === 'circle') circle(el, mx); else if (n === 'line') line(el, mx); else if (n === 'centers') centers(el, mx); else move(el, mx, n.split(':')[1]); } };
+  window.NGTS_LAB = { bind: function (el, mx) { var n = el.dataset.lab; if (n === 'circle') circle(el, mx); else if (n === 'line') line(el, mx); else if (n === 'centers') centers(el, mx); else if (n.indexOf('graph:') === 0) window.NGTS_TOOLS.graph(el, mx, n.slice(6)); else if (n.indexOf('conic:') === 0) window.NGTS_CONIC.bind(el, mx, n.split(':')[1], n.split(':')[2] === 'o'); else move(el, mx, n.split(':')[1]); } };
 })();

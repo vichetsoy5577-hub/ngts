@@ -476,7 +476,7 @@
         (student.className ? ' · ' + esc(student.className) : '') + ' · <button class="linkbtn" id="cls">' + esc(t('changeClass')) + '</button> · <button class="linkbtn" id="chg">' + esc(t('logout')) + '</button></div></div>' +
         '<a class="btn ghost" href="#results">' + esc(t('myResults')) + '</a></div>' +
         (Number(student.grade) === 12 && !student.track ? '<div class="card pick"><p>' + esc(t('pickTrack')) + '</p><div class="row"><button class="btn" data-tr="sci">' + esc(classLabel(12, 'sci')) + '</button><button class="btn" data-tr="soc">' + esc(classLabel(12, 'soc')) + '</button></div></div>' : '') +
-        window.NGTS_TOOLS.cards() +
+        window.NGTS_TOOLS.cards(Number(student.grade)) +
         (subjects.length > 1 ? '<div class="chips">' + chips + '</div>' : '') +
         chapterHtml + (cards ? (chapterHtml ? '<h2 style="margin-top:18px">' + esc(t('moreEx')) + '</h2>' : '') + '<div class="exlist">' + cards + '</div>' : (chapterHtml ? '' : '<div class="empty card">' + esc(t('noEx')) + '</div>')));
 
@@ -486,6 +486,13 @@
       [].forEach.call($app.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { saveClass(12, b.dataset.tr); }; });
       document.getElementById('cls').onclick = chooseClass;
     }).catch(function (e) { failed(e, viewHome); });
+  }
+
+  /* Practice sets (not tests or mock papers): the tool a student can open to see the graph or conic that the question asks to draw. '' when there is none. */
+  function tryTool(id, ex, q) {
+    if (ex.subject !== 'math' || /TEST$|-B\d+$/.test(id) || !/^(plot|draw|long)$/.test(q.type)) return '';
+    if (/conic/i.test(String(q.options))) return 'conic:' + (/អេលីប/.test(q.question) ? 'ell' : /អ៊ីពែបូល/.test(q.question) ? 'hyp' : 'par');
+    return /curve/i.test(String(q.options)) || /ក្រាប|គូសបន្ទាត់|គូសរង្វង់/.test(q.question) ? 'graph:' : '';
   }
 
   function viewExercise(id) {
@@ -527,6 +534,8 @@
         } else {
           inner = '<input type="text" data-n="' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
         }
+        var tool = tryTool(id, ex, q);
+        if (tool) inner += '<details class="try" data-try="' + tool + '"><summary>' + (tool === 'graph:' ? 'សាកគូរក្រាប ដើម្បីមើលរាង' : 'សាកសង់កោនិក ដើម្បីមើលរាង') + '</summary><div class="lab"></div></details>';
         return '<div class="card q" id="q' + q.n + '"><div class="qnum"><span>' + esc(t('q')) + ' ' + kmNum(i + 1) + '/' + kmNum(qs.length) + '</span><span>' +
           kmNum(q.points) + ' ' + esc(q.points === 1 ? t('pt') : t('pts')) + '</span></div><p class="qtext">' + qhtml(q.question) + '</p>' +
           (tx[1] ? '<p class="qtext2">' + esc(tx[1]) + '</p>' : '') + inner + '</div>';
@@ -576,6 +585,9 @@
       });
       qs.forEach(function (q) {
         if (q.type === 'draw' || q.type === 'plot') NGTS_DRAW.bind(q.n, answers[q.n] || '', q.options, function (v) { answers[q.n] = v; update(); });
+      });
+      [].forEach.call($app.querySelectorAll('[data-try]'), function (d) {
+        d.ontoggle = function () { var box = d.lastChild; if (d.open && !box.firstChild) { box.dataset.lab = d.dataset.try; NGTS_LAB.bind(box, mx); } };
       });
       update();
       qs.forEach(function (q) { preview(q.n); });
