@@ -466,6 +466,7 @@
         (student.className ? ' · ' + esc(student.className) : '') + ' · <button class="linkbtn" id="cls">' + esc(t('changeClass')) + '</button> · <button class="linkbtn" id="chg">' + esc(t('logout')) + '</button></div></div>' +
         '<a class="btn ghost" href="#results">' + esc(t('myResults')) + '</a></div>' +
         (Number(student.grade) === 12 && !student.track ? '<div class="card pick"><p>' + esc(t('pickTrack')) + '</p><div class="row"><button class="btn" data-tr="sci">' + esc(classLabel(12, 'sci')) + '</button><button class="btn" data-tr="soc">' + esc(classLabel(12, 'soc')) + '</button></div></div>' : '') +
+        window.NGTS_TOOLS.cards() +
         (subjects.length > 1 ? '<div class="chips">' + chips + '</div>' : '') +
         chapterHtml + (cards ? (chapterHtml ? '<h2 style="margin-top:18px">' + esc(t('moreEx')) + '</h2>' : '') + '<div class="exlist">' + cards + '</div>' : (chapterHtml ? '' : '<div class="empty card">' + esc(t('noEx')) + '</div>')));
 
@@ -837,6 +838,20 @@
     });
   }
 
+  /* ---------- study tools (tools.js, quick.js) ---------- */
+  var toolResize = null;
+  window.addEventListener('resize', function () { if (toolResize && toolResize.el.parentNode === $app) toolResize.run(); });
+  function viewTool(name) {
+    render('<div class="toolpage"></div>');
+    var el = $app.firstChild, me = student && student.username ? '_' + student.username : '';
+    var ok = window.NGTS_TOOLS.view(name, {
+      el: el, t: t, mx: mx, km: kmNum, grade: student && student.grade,
+      load: function (k, d) { return load('tool_' + k + me, d); }, store: function (k, v) { store('tool_' + k + me, v); },
+      onResize: function (f) { toolResize = { el: el, run: f }; }
+    });
+    if (!ok) { location.hash = '#home'; }
+  }
+
   /* ---------- router ---------- */
   function route() {
     setBanner();
@@ -845,6 +860,8 @@
     if (m) return viewExercise(decodeURIComponent(m[1]));
     var lm = h.match(/^lesson-(.+)$/);
     if (lm) return viewLesson(decodeURIComponent(lm[1]));
+    var tm = h.match(/^tool-(\w+)$/);
+    if (tm) return viewTool(tm[1]);
     if (h === 'results') return viewResults();
     if (h === 'teacher') return viewTeacher();
     viewHome();

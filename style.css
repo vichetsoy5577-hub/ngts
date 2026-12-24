@@ -336,3 +336,44 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .dg-b { white-space: nowrap; }
 .fig { margin: 6px 0 12px; max-width: 320px; }
 @media (max-width: 400px) { .box.formula .fx { font-size: 16px; } }
+
+/* study tools */
+.tools h2 { margin: 0 0 8px; }
+.toolrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.toolcard { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); text-decoration: none; color: var(--ink); line-height: 1.45; min-width: 0; }
+.toolcard i { font-style: normal; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; background: var(--blue-soft); color: var(--blue-dark); margin-bottom: 4px; }
+.toolcard b { font-size: 15px; } .toolcard span { font-size: 12.5px; color: var(--muted); }
+.t-geo i { background: #e7f7ed; color: #15803d; } .t-quick i { background: var(--wait-soft); color: var(--wait); }
+.tooltitle { margin: 0; } .toolsub { margin: 2px 0 12px; }
+.card.tool { padding: 12px; }
+.gtools { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.gt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 50px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 12px; line-height: 1.35; cursor: pointer; }
+.gt.on { background: var(--blue-dark); border-color: var(--blue-dark); color: #fff; }
+.ghint { margin: 10px 2px 8px; font-size: 14px; color: var(--blue-dark); min-height: 22px; }
+.pane { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; line-height: 0; }
+.pane svg { display: block; }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.tbar.opts { gap: 4px 16px; font-size: 14px; } .tbar.opts label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.tbtn { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--blue-dark); cursor: pointer; }
+.tbtn:disabled { opacity: .35; cursor: default; } .tbtn.sm { width: 36px; height: 36px; flex: none; color: var(--muted); }
+.toolpage .chips { flex-wrap: wrap; overflow: visible; margin-bottom: 0; }
+.gval > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.gval > div:last-child { border-bottom: 0; } .gval span { color: var(--muted); } .gval b { font-weight: 600; } .gval h3 { margin: 12px 0 2px; font-size: 17px; font-weight: 500; }
+.fxrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .fxrow .sw { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.fxrow label { font-style: italic; font-family: "STIX Two Text", serif; font-size: 18px; white-space: nowrap; }
+.fxrow input { flex: 1; min-width: 0; font-size: 17px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.fxerr { margin: -4px 0 8px 22px; font-size: 13px; color: var(--bad); }
+.gkeys { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; } .gkeys button { min-width: 42px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+.sl { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .sl i { font-family: "STIX Two Text", serif; font-size: 18px; width: 14px; } .sl input { flex: 1; min-width: 0; accent-color: var(--blue-dark); min-height: 32px; } .sl b { width: 44px; text-align: right; font-weight: 600; }
+#gtab { margin-top: 10px; }
+.btn.wide { width: 100%; margin-top: 12px; }
+.qtopics { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 12px; }
+.qt { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; } .qt em { font-style: normal; font-size: 12px; color: var(--good); white-space: nowrap; }
+.qtop { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; } .qbar { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; } .qbar i { display: block; height: 100%; background: var(--blue); }
+.qq { font-size: 21px; font-weight: 600; margin: 4px 0 16px; line-height: 1.7; } .qq.sm { font-size: 17px; margin-bottom: 6px; }
+.qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .qopts button { min-height: 60px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-size: 18px; cursor: pointer; }
+.qopts button.ok { border-color: var(--good); background: var(--good-soft); } .qopts button.no { border-color: var(--bad); background: var(--bad-soft); }
+.yes { color: var(--good); font-weight: 700; margin: 14px 0 2px; } .nope { color: var(--bad); font-weight: 700; margin: 14px 0 2px; } .qs { margin: 4px 0; }
+.qend { text-align: center; } .qend .big { font-size: 52px; font-weight: 700; color: var(--blue-dark); line-height: 1.2; } .qend .row { justify-content: center; }
+@media (hover: hover) { .toolcard:hover, .qt:hover:enabled, .qopts button:hover:enabled, .gkeys button:hover, .tbtn:hover:enabled { border-color: var(--blue); } .gt:not(.on):hover { border-color: var(--blue); } }
+@media (max-width: 400px) { .tbar { gap: 5px; } .tbar .tbtn { width: 38px; } }
