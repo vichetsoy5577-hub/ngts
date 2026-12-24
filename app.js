@@ -473,6 +473,7 @@
           inner = '<textarea data-n="' + q.n + '" placeholder="' + esc(t('writeAns')) + '">' + esc(answers[q.n] || '') + '</textarea><div class="hint">' + esc(t('longHint')) + '</div>';
         } else if (q.type === 'expr' || q.type === 'factor' || q.type === 'eq' || q.type === 'point' || q.type === 'rad') {
           var kl = q.type === 'eq' ? ['x', 'y', '=', '²', '√', '(', ')', '/', '−'] : q.type === 'point' ? ['(', ',', ')', '√', '/', '−'] : ['²', '³', '^', '√', '(', ')', '/', '−'];
+          if (q.type === 'expr') kl = kl.concat(/\+ C\)/.test(q.question) ? ['+', 'C'] : [], /π/.test(q.question) ? ['π'] : []);
           var hk = { factor: 'factorHint', eq: 'eqHint', point: 'pointHint', rad: 'radHint' }[q.type] || 'mathHint';
           inner = '<input type="text" class="math" data-n="' + q.n + '" id="in' + q.n + '" placeholder="' + esc(t('typeAns')) + '" value="' + esc(answers[q.n] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
             '<div class="keys">' + kl.map(function (k) { return '<button type="button" class="key" data-k="' + k + '" data-for="' + q.n + '">' + (KEYS[k] || k) + '</button>'; }).join('') + '</div>' +
@@ -600,6 +601,7 @@
     if (b.def) return '<div class="box def"><div class="bl">' + esc(t('def')) + '</div><p>' + two(b.def) + '</p></div>';
     if (b.rule) return '<div class="box rule"><div class="bl">' + esc(t('rule')) + '</div><p>' + two(b.rule) + '</p></div>';
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
+    if (b.fig) return '<div class="fig">' + NGTS_DRAW.picture(b.fig[1], b.fig[0]) + '</div>';
     if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
     if (b.ex) return '<div class="box ex"><div class="bl">' + esc(t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +
       '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' +

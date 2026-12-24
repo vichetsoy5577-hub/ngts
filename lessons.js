@@ -621,3 +621,117 @@ window.NGTS_CHAPTERS = [
     c.lessons.forEach(function (l, i) { if (a[i]) l.practice = l.practice.concat(a[i]); });
   });
 })();
+
+/* ---------- Grade 12: integrals (science and social science tracks) ---------- */
+(function () {
+  /* Figure: the curves, with the region between top and bottom shaded over [a, b]. */
+  function region(grid, curves, a, b, top, bottom) {
+    var s = [{ t: 'a', e: [top, bottom], x: [a, b] }].concat(curves.map(function (e) { return { t: 'y', e: e }; }));
+    return { fig: [grid, JSON.stringify({ v: 1, s: s })] };
+  }
+  var S = {
+    prim: { h: 'ព្រីមីទីវ', important: true, blocks: [
+      { p: 'ការគណនាព្រីមីទីវ គឺជាការធ្វើបញ្ច្រាសនៃការគណនាដេរីវេ។ ឧទាហរណ៍ (x²)′ = 2x ដូចនេះ x² ជាព្រីមីទីវមួយនៃ 2x ។' },
+      { def: 'F ជាព្រីមីទីវនៃ f លើចន្លោះ I បើ F′(x) = f(x) ចំពោះគ្រប់ x ក្នុង I ។' },
+      { rule: 'បើ F ជាព្រីមីទីវមួយនៃ f នោះព្រីមីទីវទាំងអស់នៃ f គឺ F(x) + C ដែល C ជាចំនួនថេរ។' },
+      { def: 'អាំងតេក្រាលមិនកំណត់នៃ f គឺ ∫ f(x) dx = F(x) + C ។' }
+    ] },
+    table: { h: 'រូបមន្តមូលដ្ឋាន', important: true, blocks: [
+      { formulas: ['∫ k dx = kx + C', '∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C (n ≠ −1)', '∫ 1/x² dx = −1/x + C', '∫ 1/√x dx = 2√x + C', '∫ √x dx = 2x√x/3 + C', '∫ 1/x dx = ln|x| + C'] },
+      { formulas: ['∫ [f(x) + g(x)] dx = ∫ f(x) dx + ∫ g(x) dx', '∫ k·f(x) dx = k ∫ f(x) dx'] },
+      { ex: 'គណនា ∫ (3x² + 4x − 5) dx', sol: ['= 3·x³/3 + 4·x²/2 − 5x + C', '= x³ + 2x² − 5x + C'] },
+      { ex: 'គណនា ∫ (x + 2)² dx', sol: ['ពន្លាតជាមុន៖ (x + 2)² = x² + 4x + 4', '∫ (x² + 4x + 4) dx = x³/3 + 2x² + 4x + C'] },
+      { note: 'កុំភ្លេចសរសេរ + C ក្នុងចម្លើយ។ អ្នកអាចផ្ទៀងផ្ទាត់ចម្លើយ ដោយគណនាដេរីវេនៃចម្លើយ វាត្រូវស្មើនឹង f(x) ។' }
+    ] },
+    initial: { h: 'ព្រីមីទីវដែលផ្ទៀងផ្ទាត់លក្ខខណ្ឌ', important: true, blocks: [
+      { p: 'បើគេស្គាល់តម្លៃ F(a) = b នោះគេអាចរកតម្លៃ C បាន។' },
+      { ex: 'រកព្រីមីទីវ F(x) នៃ f(x) = 2x + 3 ដែល F(1) = 6', sol: ['F(x) = x² + 3x + C', 'F(1) = 1 + 3 + C = 6 ⇒ C = 2', 'F(x) = x² + 3x + 2'] }
+    ] },
+    trig: { h: 'អាំងតេក្រាលនៃ sin , cos និង eˣ', important: true, blocks: [
+      { formulas: ['∫ cos x dx = sin x + C', '∫ sin x dx = −cos x + C', '∫ 1/cos²x dx = tan x + C', '∫ eˣ dx = eˣ + C'] },
+      { p: 'ចំពោះ a ≠ 0 ៖' },
+      { formulas: ['∫ cos(ax + b) dx = (1/a)sin(ax + b) + C', '∫ sin(ax + b) dx = −(1/a)cos(ax + b) + C', '∫ e^(ax + b) dx = (1/a)e^(ax + b) + C', '∫ 1/(ax + b) dx = (1/a)ln|ax + b| + C'] },
+      { ex: 'គណនា ∫ (cos 4x + e²ˣ) dx', sol: ['= (1/4)sin 4x + (1/2)e²ˣ + C'] }
+    ] },
+    subst: { h: 'វិធីប្តូរអថេរ', important: true, blocks: [
+      { rule: 'តាង u = u(x) នោះ du = u′(x) dx ។ គេបាន ∫ f(u)·u′ dx = ∫ f(u) du ។' },
+      { formulas: ['∫ uⁿ·u′ dx = uⁿ⁺¹/(n + 1) + C (n ≠ −1)', '∫ u′/u dx = ln|u| + C', '∫ u′eᵘ dx = eᵘ + C', '∫ u′/(2√u) dx = √u + C'] },
+      { ex: 'គណនា ∫ 2x(x² + 3)⁴ dx', sol: ['តាង u = x² + 3 ⇒ du = 2x dx', '∫ u⁴ du = u⁵/5 + C', '= (x² + 3)⁵/5 + C'] },
+      { ex: 'គណនា ∫ x²/(x³ + 1) dx (x > 0)', sol: ['តាង u = x³ + 1 ⇒ du = 3x² dx ⇒ x² dx = du/3', '1/3 ∫ 1/u du = (1/3)ln|u| + C', '= (1/3)ln(x³ + 1) + C'] }
+    ] },
+    parts: { h: 'អាំងតេក្រាលដោយផ្នែក', important: true, blocks: [
+      { rule: '∫ u·v′ dx = u·v − ∫ u′·v dx' },
+      { p: 'ចំពោះ xeˣ , x sin x , x cos x គេតាង u = x ។ ចំពោះ ln x និង x ln x គេតាង u = ln x ។' },
+      { ex: 'គណនា ∫ (x + 2)eˣ dx', sol: ['តាង u = x + 2 , v′ = eˣ ⇒ u′ = 1 , v = eˣ', '= (x + 2)eˣ − ∫ eˣ dx', '= (x + 2)eˣ − eˣ + C = (x + 1)eˣ + C'] },
+      { ex: 'គណនា ∫ x² ln x dx (x > 0)', sol: ['តាង u = ln x , v′ = x² ⇒ u′ = 1/x , v = x³/3', '= x³/3 · ln x − ∫ x²/3 dx', '= x³/3 · ln x − x³/9 + C'] }
+    ] },
+    rational: { h: 'អាំងតេក្រាលនៃប្រភាគសនិទាន', blocks: [
+      { rule: 'បំបែកប្រភាគជាផលបូកនៃប្រភាគងាយ៖ (px + q)/[(x − α)(x − β)] = a/(x − α) + b/(x − β) (α ≠ β) រួចគណនាអាំងតេក្រាលនៃប្រភាគនីមួយៗ។' },
+      { ex: 'គណនា ∫ (5x − 1)/[(x − 1)(x + 1)] dx (x > 1)', sol: ['(5x − 1)/[(x − 1)(x + 1)] = a/(x − 1) + b/(x + 1)', '5x − 1 = a(x + 1) + b(x − 1)', 'x = 1 ៖ 4 = 2a ⇒ a = 2', 'x = −1 ៖ −6 = −2b ⇒ b = 3', '= 2ln(x − 1) + 3ln(x + 1) + C'] }
+    ] },
+    definite: { h: 'អាំងតេក្រាលកំណត់', important: true, blocks: [
+      { def: 'បើ f ជាប់លើ [a, b] និង F ជាព្រីមីទីវមួយនៃ f នោះ ∫ (a→b) f(x) dx = [F(x)](a→b) = F(b) − F(a) ។' },
+      { ex: 'គណនា ∫ (1→3) (2x + 1) dx', sol: ['= [x² + x](1→3)', '= (9 + 3) − (1 + 1) = 10'] },
+      { ex: 'គណនា ∫ (0→2) (x² − 1) dx', sol: ['= [x³/3 − x](0→2)', '= (8/3 − 2) − 0 = 2/3'] },
+      { note: 'អាំងតេក្រាលកំណត់ជាចំនួនមួយ ដូចនេះមិនបាច់សរសេរ + C ទេ។' }
+    ] },
+    props: { h: 'លក្ខណៈនៃអាំងតេក្រាលកំណត់', blocks: [
+      { formulas: ['∫ (a→a) f(x) dx = 0', '∫ (b→a) f(x) dx = −∫ (a→b) f(x) dx', '∫ (a→b) k·f(x) dx = k ∫ (a→b) f(x) dx', '∫ (a→b) f(x) dx + ∫ (b→c) f(x) dx = ∫ (a→c) f(x) dx'] },
+      { ex: 'គេឱ្យ ∫ (0→2) f(x) dx = 3 និង ∫ (2→5) f(x) dx = 4 ។ គណនា ∫ (0→5) 2f(x) dx', sol: ['∫ (0→5) f(x) dx = 3 + 4 = 7', '∫ (0→5) 2f(x) dx = 2 × 7 = 14'] }
+    ] },
+    defmethods: { h: 'ប្តូរអថេរ និងដោយផ្នែក ក្នុងអាំងតេក្រាលកំណត់', important: true, blocks: [
+      { rule: 'ពេលប្តូរអថេរ u = u(x) ត្រូវប្តូរគោលផង៖ ∫ (a→b) f(u)·u′ dx = ∫ (α→β) f(u) du ដែល α = u(a) និង β = u(b) ។' },
+      { ex: 'គណនា ∫ (0→1) 3x²(x³ + 1)² dx', sol: ['តាង u = x³ + 1 ⇒ du = 3x² dx', 'x = 0 ⇒ u = 1 ; x = 1 ⇒ u = 2', '= ∫ (1→2) u² du = [u³/3](1→2) = 8/3 − 1/3 = 7/3'] },
+      { rule: 'ដោយផ្នែក៖ ∫ (a→b) u·v′ dx = [u·v](a→b) − ∫ (a→b) u′·v dx' },
+      { ex: 'គណនា ∫ (0→π/2) x cos x dx', sol: ['តាង u = x , v′ = cos x ⇒ u′ = 1 , v = sin x', '= [x sin x](0→π/2) − ∫ (0→π/2) sin x dx', '= π/2 − 1'] }
+    ] },
+    area: { h: 'ក្រឡាផ្ទៃ', important: true, blocks: [
+      { rule: 'បើ f(x) ≥ 0 លើ [a, b] នោះក្រឡាផ្ទៃនៃផ្ទៃខណ្ឌដោយខ្សែកោង y = f(x) អ័ក្សអាប់ស៊ីស បន្ទាត់ x = a និង x = b គឺ S = ∫ (a→b) f(x) dx ។ បើ f(x) ≤ 0 នោះ S = −∫ (a→b) f(x) dx ។' },
+      { ex: 'គណនាក្រឡាផ្ទៃនៃផ្ទៃខណ្ឌដោយ y = 2x − x² និងអ័ក្សអាប់ស៊ីស', sol: ['2x − x² = 0 ⇔ x = 0 ឬ x = 2 ; លើ [0, 2] ៖ y ≥ 0', 'S = ∫ (0→2) (2x − x²) dx = [x² − x³/3](0→2)', '= 4 − 8/3 = 4/3 (ឯកតាផ្ទៃ)'] },
+      region('-1 3 -1 3', ['2x-x^2'], 0, 2, '2x-x^2', '0'),
+      { rule: 'បើ f(x) ≥ g(x) លើ [a, b] នោះក្រឡាផ្ទៃរវាងខ្សែកោងទាំងពីរគឺ S = ∫ (a→b) [f(x) − g(x)] dx ។' },
+      { ex: 'គណនាក្រឡាផ្ទៃនៃផ្ទៃខណ្ឌដោយ y = x² និង y = 3x', sol: ['ចំណុចប្រសព្វ៖ x² = 3x ⇔ x = 0 ឬ x = 3', 'លើ [0, 3] ៖ 3x ≥ x²', 'S = ∫ (0→3) (3x − x²) dx = [3x²/2 − x³/3](0→3)', '= 27/2 − 9 = 9/2 (ឯកតាផ្ទៃ)'] },
+      region('-4 6 -1 10', ['x^2', '3x'], 0, 3, '3x', 'x^2'),
+      { note: 'បើ f(x) ប្តូរសញ្ញាលើ [a, b] ត្រូវបែងចែកចន្លោះជាផ្នែកៗ រួចបូកក្រឡាផ្ទៃទាំងអស់។' }
+    ] },
+    volume: { h: 'មាឌនៃសូលីដបរិវត្ត', important: true, blocks: [
+      { rule: 'ផ្ទៃខណ្ឌដោយ y = f(x) អ័ក្សអាប់ស៊ីស បន្ទាត់ x = a និង x = b វិលជុំវិញអ័ក្សអាប់ស៊ីស បង្កើតសូលីដដែលមានមាឌ V = π ∫ (a→b) [f(x)]² dx ។' },
+      { ex: 'គណនាមាឌ បើ y = 2x , x = 0 និង x = 3 វិលជុំវិញអ័ក្សអាប់ស៊ីស', sol: ['V = π ∫ (0→3) (2x)² dx = π ∫ (0→3) 4x² dx', '= π [4x³/3](0→3) = 36π (ឯកតាមាឌ)'] }
+    ] },
+    motion: { h: 'ចលនា និងតម្លៃមធ្យម', blocks: [
+      { rule: 'បើ v(t) ជាល្បឿន នោះ s(t₂) − s(t₁) = ∫ (t₁→t₂) v(t) dt ។ បើ a(t) ជាសំទុះ នោះ v(t₂) − v(t₁) = ∫ (t₁→t₂) a(t) dt ។ ចម្ងាយចរគឺ ∫ (t₁→t₂) |v(t)| dt ។' },
+      { formulas: ['តម្លៃមធ្យមនៃ f លើ [a, b] = 1/(b − a) ∫ (a→b) f(x) dx'] },
+      { ex: 'ចល័តមួយមានល្បឿន v(t) = 2t + 3 (m/s) ។ គណនាចម្ងាយចរពី t = 0 ទៅ t = 4 s', sol: ['v(t) > 0 លើ [0, 4]', '∫ (0→4) (2t + 3) dt = [t² + 3t](0→4) = 16 + 12 = 28 m'] }
+    ] },
+    cost: { h: 'ចំណាយ ចំណូល និងប្រាក់ចំណេញ', important: true, blocks: [
+      { rule: 'ចំណាយរឹមគឺ C′(x) ដូចនេះ C(x) ជាព្រីមីទីវនៃ C′(x) ហើយ C(0) ជាចំណាយថេរ។ ធ្វើដូចគ្នាចំពោះចំណូល R(x) និងប្រាក់ចំណេញ P(x) ។' },
+      { ex: 'ចំណាយរឹម C′(x) = 4x + 5 (ពាន់រៀល) ចំណាយថេរ C(0) = 30 ។ រក C(x) និង C(10)', sol: ['C(x) = 2x² + 5x + k (k ជាចំនួនថេរ)', 'C(0) = 30 ⇒ k = 30', 'C(x) = 2x² + 5x + 30', 'C(10) = 200 + 50 + 30 = 280 ពាន់រៀល'] }
+    ] }
+  };
+  var DIGITS = ['១', '២', '៣', '៤', '៥'];
+  function lesson(p, n, title, goals, secs, sets) {
+    return { id: p + '-C4-L' + n, n: n, title_km: title, goals: goals,
+      sections: secs.map(function (s, i) { return { h: DIGITS[i] + '. ' + s.h, important: s.important, blocks: s.blocks }; }),
+      practice: sets.split('').map(function (x) { return p + '-C4-L' + n + x; }) };
+  }
+  window.NGTS_CHAPTERS.push({
+    id: 'M12S-C4', subject: 'math', grade: 12, track: 'sci', n: 4, label: false,
+    title_km: 'អាំងតេក្រាល',
+    lessons: [
+      lesson('M12S', 1, 'ព្រីមីទីវ និងអាំងតេក្រាលមិនកំណត់', ['ស្គាល់ព្រីមីទីវ និងអាំងតេក្រាលមិនកំណត់', 'ប្រើរូបមន្តមូលដ្ឋាន', 'រកព្រីមីទីវដែលផ្ទៀងផ្ទាត់លក្ខខណ្ឌ'], [S.prim, S.table, S.initial, S.trig], 'AB'),
+      lesson('M12S', 2, 'វិធីគណនាអាំងតេក្រាល', ['គណនាដោយប្តូរអថេរ', 'គណនាដោយផ្នែក', 'គណនាអាំងតេក្រាលនៃប្រភាគសនិទាន'], [S.subst, S.parts, S.rational], 'AB'),
+      lesson('M12S', 3, 'អាំងតេក្រាលកំណត់', ['គណនាអាំងតេក្រាលកំណត់', 'ប្រើលក្ខណៈនៃអាំងតេក្រាលកំណត់', 'ប្តូរអថេរ និងគណនាដោយផ្នែក'], [S.definite, S.props, S.defmethods], 'AB'),
+      lesson('M12S', 4, 'អនុវត្តអាំងតេក្រាល', ['គណនាក្រឡាផ្ទៃ', 'គណនាមាឌនៃសូលីដបរិវត្ត', 'ដោះស្រាយបញ្ហាចលនា'], [S.area, S.volume, S.motion], 'AB')
+    ],
+    tests: ['M12S-C4-TEST']
+  });
+  window.NGTS_CHAPTERS.push({
+    id: 'M12H-C4', subject: 'math', grade: 12, track: 'soc', n: 4, label: false,
+    title_km: 'អាំងតេក្រាល',
+    lessons: [
+      lesson('M12H', 1, 'ព្រីមីទីវ និងអាំងតេក្រាលមិនកំណត់', ['ស្គាល់ព្រីមីទីវ និងអាំងតេក្រាលមិនកំណត់', 'ប្រើរូបមន្តមូលដ្ឋាន', 'ដោះស្រាយបញ្ហាចំណាយ ចំណូល ប្រាក់ចំណេញ'], [S.prim, S.table, S.initial, S.cost], 'AB'),
+      lesson('M12H', 2, 'អាំងតេក្រាលកំណត់ និងក្រឡាផ្ទៃ', ['គណនាអាំងតេក្រាលកំណត់', 'ប្រើលក្ខណៈនៃអាំងតេក្រាលកំណត់', 'គណនាក្រឡាផ្ទៃ'], [S.definite, S.props, S.area], 'AB')
+    ],
+    tests: ['M12H-C4-TEST']
+  });
+})();

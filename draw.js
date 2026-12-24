@@ -49,6 +49,12 @@
   }
   function dot(g, p, cls) { return '<circle cx="' + sx(g, p[0]) + '" cy="' + sy(g, p[1]) + '" r="4" class="' + (cls || 'dg-p') + '"/>'; }
   function label(g, p) { return '<text x="' + (sx(g, p[0]) + 6) + '" y="' + (sy(g, p[1]) - 6) + '" class="dg-c">(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')</text>'; }
+  function points(g, P) { return P.map(function (p) { return sx(g, p[0]).toFixed(1) + ',' + sy(g, p[1]).toFixed(1); }).join(' '); }
+  function curve(e, from, to) {
+    var tree = mathParse_(e), P = [], x;
+    for (var i = 0; i <= 80; i++) { x = from + (to - from) * i / 80; P.push([x, mathEval_(tree, { x: x })]); }
+    return P;
+  }
   function shapeSvg(g, s) {
     var big = 4 * (g.x1 - g.x0 + g.y1 - g.y0);
     if (s.t === 'p') return dot(g, s.a) + label(g, s.a);
@@ -82,6 +88,9 @@
       }
       return '';
     }
+    /* Ready-made figures only: {t:'y', e:'4-x^2'} is a curve, {t:'a', e:[top, bottom], x:[from, to]} shades between two curves */
+    if (s.t === 'y') return '<polyline points="' + points(g, curve(s.e, g.x0, g.x1).filter(function (p) { return p[1] > g.y0 - 2 && p[1] < g.y1 + 2; })) + '" class="dg-f"/>';
+    if (s.t === 'a') return '<polygon points="' + points(g, curve(s.e[0], s.x[0], s.x[1]).concat(curve(s.e[1], s.x[0], s.x[1]).reverse())) + '" class="dg-a"/>';
     if ((s.t === 'f' || s.t === 'h') && s.pts && s.pts.length) {
       var pts = s.pts.map(function (p) { return sx(g, p[0]).toFixed(1) + ',' + sy(g, p[1]).toFixed(1); });
       if (pts.length === 1) pts.push(pts[0]);
@@ -90,8 +99,8 @@
     return '';
   }
   function svgInner(g, shapes, temp) {
-    return gridSvg(g) + shapes.filter(function (s) { return s.t === 'h'; }).map(function (s) { return shapeSvg(g, s); }).join('') +
-      shapes.filter(function (s) { return s.t !== 'h'; }).map(function (s) { return shapeSvg(g, s); }).join('') +
+    return gridSvg(g) + shapes.filter(function (s) { return s.t === 'h' || s.t === 'a'; }).map(function (s) { return shapeSvg(g, s); }).join('') +
+      shapes.filter(function (s) { return s.t !== 'h' && s.t !== 'a'; }).map(function (s) { return shapeSvg(g, s); }).join('') +
       (temp ? dot(g, temp, 'dg-tmp') : '');
   }
   /* Read-only picture of a saved drawing. */

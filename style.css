@@ -261,6 +261,7 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .dg-s { stroke: #0b63a8; stroke-width: 2.2; fill: none; }
 .dg-s.dash { stroke-dasharray: 7 6; }
 .dg-f { stroke: #22313f; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dg-a { fill: rgba(27, 150, 226, 0.25); stroke: none; }
 .dg-h { stroke: rgba(27, 150, 226, 0.28); stroke-width: 22; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 /* letter grades (Cambodian scale) */
@@ -295,6 +296,8 @@ input.math { font-size: 18px; letter-spacing: .02em; }
 .mx sup { top: -.52em; margin-left: .06em; } .mx sub { top: .28em; }
 .m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 3px 0 1px; }
 .m-lim .m-sub { font-size: .7em; white-space: nowrap; }
+.m-is { display: inline-block; font-size: 1.7em; line-height: 1; vertical-align: middle; }
+.m-int { display: inline-flex; flex-direction: column; justify-content: space-between; vertical-align: middle; height: 2.9em; font-size: .7em; line-height: 1.1; margin: 0 2px; white-space: nowrap; }
 .m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.25; margin: 3px 2px; white-space: nowrap; font-size: .94em; }
 .m-frac > span { padding: 1px 4px; }
 .m-frac > .m-num { align-self: stretch; text-align: center; border-bottom: 1.4px solid currentColor; }

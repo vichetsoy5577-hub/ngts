@@ -9,6 +9,7 @@
   var SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4' };
   var FN = /^(?:sin|cos|tan|cot|ln|log)(?![a-z])/;
   var UNIT = /^(?:m|km|cm)\/(?:s|h)(?![A-Za-z²³(])/;
+  var LIMITS = /^\(([^()→]+)→([^()→]+)\)/;
   var CLOSE = { '(': ')', '[': ']' };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -16,6 +17,10 @@
   function root(x, idx) {
     return '<span class="m-rt' + (idx ? ' m-ixd' : '') + '">' + (idx ? '<span class="m-ix">' + idx + '</span>' : '') +
       '<svg class="m-rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.6 12.5 L2.6 11 L5.4 19 L9.9 0.6"/></svg><span class="m-rd">' + x + '</span></span>';
+  }
+  function limits(m) { /* π/2 stays on one line: a stacked fraction is too tall for a bound */
+    function one(x) { return x.split('/').map(run).join('/'); }
+    return '<span class="m-int"><span>' + one(m[2]) + '</span><span>' + one(m[1]) + '</span></span>';
   }
   function tall(h) { return h.indexOf('m-frac') >= 0; }
   function group(o, inner) {
@@ -55,6 +60,8 @@
     if (c === '(' || c === '[') {
       e = closeAt(s, i); if (e < 0) return null;
       var inner = run(s.slice(i + 1, e));
+      m = c === '[' && LIMITS.exec(s.slice(e + 1)); /* [F(x)](a→b) */
+      if (m) return { h: '<span class="m-nb">' + group(c, inner) + limits(m) + '</span>', e: e + 1 + m[0].length, k: 'bra' };
       return power(s, { h: group(c, inner), e: e + 1, k: 'grp', in: inner, raw: s.slice(i + 1, e) });
     }
     if (c === '|' && !afterAtom && (e = s.indexOf('|', i + 1)) > i + 1 && !/[\u1780-\u17ff]/.test(s.slice(i, e))) return power(s, { h: group('|', run(s.slice(i + 1, e))), e: e + 1, k: 'abs' });
@@ -62,7 +69,7 @@
     if ((m = FN.exec(r))) { /* sin x, cos²x, ln(x + 1): the function keeps its argument */
       a = power(s, { h: m[0], e: i + m[0].length, k: 'fn' });
       var p = a.e, sp = '';
-      if (s[p] === '(') { var g = atom(s, p); if (g) return { h: a.h + g.h, e: g.e, k: 'fn' }; }
+      if (s[p] === '(' || s[p] === '|') { var g = atom(s, p); if (g) return { h: a.h + g.h, e: g.e, k: 'fn' }; }
       if (s[p] === ' ') { sp = '\u00a0'; p++; }
       var arg = chain(s, p, /^[0-9a-zαβπ√]/);
       return arg ? { h: a.h + (sp || '\u2009') + arg.h, e: arg.e, k: 'fn' } : a;
@@ -113,7 +120,18 @@
         flush(); out += '<span class="m-lim">lim<span class="m-sub">' + esc(m[1]).replace(/([a-z])(?=\s*→)/, '<i class="m-v">$1</i>') + '</span></span>';
         i += m[0].length; continue;
       }
+      if (s[i] === '∫') { /* ∫ f(x) dx , ∫ (a→b) f(x) dx */
+        flush(); m = /^∫\s*/.exec(s.slice(i)); i += m[0].length;
+        m = LIMITS.exec(s.slice(i));
+        if (m) i += m[0].length;
+        if (m && s[i] === ' ') i++;
+        d = /^[^∫\u1780-\u17ff]{1,20}? d[xtu](?![a-z])/.exec(s.slice(i)); /* a short integral stays on one line */
+        out += '<span class="m-nb"><span class="m-is">∫</span>' + (m ? limits(m) : '') + '\u2009' + (d ? run(d[0]) : '') + '</span>';
+        if (d) i += d[0].length;
+        continue;
+      }
       if (!side.length && (m = UNIT.exec(s.slice(i))) && !/[A-Za-z]/.test(s[i - 1] || '')) { out += m[0]; i += m[0].length; continue; }
+      if (!side.length && /\d $/.test(s.slice(0, i)) && (m = /^(?:m|s)(?![A-Za-z(′])/.exec(s.slice(i)))) { out += m[0]; i += m[0].length; continue; } /* 28 m, 4 s */
       if ((m = /^`([^`]+)`/.exec(s.slice(i)))) { flush(); out += esc(m[1]); i += m[0].length; continue; } /* `x^2` is shown as typed */
       m = /^( ?)\/\1/.exec(s.slice(i));
       if (m && side.length && (d = denominator(s, i + m[0].length))) {
