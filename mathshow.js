@@ -35,7 +35,7 @@
   }
   function letters(w) { /* variables are italic; points (A, OP), words and units stay upright */
     if (chem) return /^[nm]$/.test(w) ? '<i class="m-v">' + w + '</i>' : esc(w);
-    return /^[a-z]{1,2}$/.test(w) && !/^(?:cm|km|mm|kg)$/.test(w) ? '<i class="m-v">' + w + '</i>' : esc(w);
+    return /^[a-z]{1,2}$/.test(w) && !/^(?:cm|km|mm|dm|hm|kg|mg|cg|dg|hg|ha)$/.test(w) ? '<i class="m-v">' + w + '</i>' : esc(w);
   }
   function sup(raw) {
     if (/^[′″]+$/.test(raw)) return raw;

@@ -664,6 +664,7 @@
     if (b.balls) return CHEM.balls(b.balls);
     if (b.ph) return CHEM.ph();
     if (b.geo) return '<div class="fig">' + NGTS_DRAW.geo(b.geo) + '</div>';
+    if (b.pic) return '<div class="pics">' + b.pic.map(function (n) { var p = window.NGTS_PICS[n]; return '<div style="width:' + Math.round(p[0] * 3.6) + 'px">' + p[1] + '</div>'; }).join('') + '</div>';
     if (b.lab) return '<div class="lab" data-lab="' + esc(b.lab) + '"></div>';
     if (b.fig) return '<div class="fig">' + NGTS_DRAW.picture(b.fig[1], b.fig[0]) + '</div>';
     if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
