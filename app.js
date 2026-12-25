@@ -658,6 +658,9 @@
     if (b.def) return '<div class="box def"><div class="bl">' + esc(t('def')) + '</div><p>' + two(b.def) + '</p></div>';
     if (b.rule) return '<div class="box rule"><div class="bl">' + esc(t('rule')) + '</div><p>' + two(b.rule) + '</p></div>';
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
+    if (b.html) return '<div class="bk">' + b.html + '</div>'; /* the school's own book content, see lessons-chem8.js */
+    if (b.xh) return '<div class="box ex bk"><div class="bl">' + esc(b.xh) + '</div><div class="exq">' + b.q + '</div>' +
+      '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' + b.s + '</div></div>';
     if (b.vt) return varTable(b.vt);
     if (b.tb) return dataTable(b.tb, b.wrap);
     if (b.pt) return CHEM.table(b.pt);
