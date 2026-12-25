@@ -11,7 +11,8 @@
   var FN = /^(?:sin|cos|tan|cot|ln|log)(?![a-z])/;
   var UNIT = /^(?:m|km|cm)\/(?:s|h)(?![A-Za-z²³(])/;
   /* In chemistry everything stays upright except the quantities n and m; g/mol, mol/L ... stay on one line. */
-  var chem = false, CUNIT = /^(?:mol|kg|g|L|cm³|dm³)\/(?:mol|cm³|dm³|mL|L|g)(?![A-Za-z²³(])/;
+  var chem = false, CUNIT = /^(?:(?:mol|kg|g|L|cm³|dm³)\/(?:mol|cm³|dm³|mL|L|g)|(?:mol|g|M|mL|L)\/(?:s|min|h))(?![A-Za-z²³(])/;
+  var REV = '<svg class="m-rev" viewBox="0 0 26 14" role="img" aria-label="⇌"><path d="M1 5H25L18.5 1M25 9H1L7.5 13"/></svg>'; /* drawn, because many phones have no ⇌ in their fonts */
   var LIMITS = /^\(([^()→]+)→([^()→]+)\)/;
   var CLOSE = { '(': ')', '[': ']' };
 
@@ -66,7 +67,7 @@
       var inner = run(s.slice(i + 1, e));
       m = c === '[' && LIMITS.exec(s.slice(e + 1)); /* [F(x)](a→b) */
       if (m) return { h: '<span class="m-nb">' + group(c, inner) + limits(m) + '</span>', e: e + 1 + m[0].length, k: 'bra' };
-      return power(s, { h: group(c, inner), e: e + 1, k: 'grp', in: inner, raw: s.slice(i + 1, e) });
+      return power(s, { h: group(c, inner), e: e + 1, k: 'grp', in: chem && c === '[' ? group(c, inner) : inner, raw: s.slice(i + 1, e) });
     }
     if (c === '|' && !afterAtom && (e = s.indexOf('|', i + 1)) > i + 1 && !/[\u1780-\u17ff]/.test(s.slice(i, e))) return power(s, { h: group('|', run(s.slice(i + 1, e))), e: e + 1, k: 'abs' });
     if ((m = /^\d+(?:\.\d+)?/.exec(r))) return power(s, { h: m[0], e: i + m[0].length, k: 'num' });
@@ -92,10 +93,11 @@
     var m, g;
     for (;;) {
       var r = s.slice(a.e);
-      if ((m = /^_([A-Za-z])(?![A-Za-z])/.exec(r))) { a.h += '<sub>' + letters(m[1]) + '</sub>'; a.e += 2; } /* x_B */
+      if ((m = /^_([A-Za-z])(?![A-Za-z])/.exec(r))) { a.h += '<sub>' + letters(m[1]) + '</sub>'; a.e += 2; a.p = true; } /* x_B */
+      else if (r[0] === '_' && r[1] === '(' && (g = closeAt(s, a.e + 1)) > 0) { a.h += '<sub>' + run(s.slice(a.e + 2, g)) + '</sub>'; a.e = g + 1; a.p = true; } /* C_(2n+2) */
       else if (/^![^=]|^!$/.test(r) && a.k !== 'fn') { a.h += '!'; a.e++; }
       else if ((m = /^ᵢ/.exec(r))) { a.h += '<sub>' + letters('i') + '</sub>'; a.e++; }
-      else if ((m = /^[₀-₉]+/.exec(r))) { a.h += '<sub>' + m[0].replace(/./g, function (c) { return SUBS[c]; }) + '</sub>'; a.e += m[0].length; }
+      else if ((m = /^[₀-₉]+/.exec(r))) { a.h += '<sub>' + m[0].replace(/./g, function (c) { return SUBS[c]; }) + '</sub>'; a.e += m[0].length; a.p = true; }
       else if ((m = /^[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵐᵘ′″]+/.exec(r))) { a.h += sup(m[0]); a.e += m[0].length; a.p = true; }
       else if (r[0] === '^' && r[1] === '(' && (g = closeAt(s, a.e + 1)) > 0) { a.h += '<sup>' + run(s.slice(a.e + 2, g)) + '</sup>'; a.e = g + 1; a.p = true; }
       else if ((m = /^\^([-−]?)(\d+|[a-z])/.exec(r))) { a.h += '<sup>' + (m[1] ? '−' : '') + (/\d/.test(m[2]) ? m[2] : letters(m[2])) + '</sup>'; a.e += m[0].length; a.p = true; }
@@ -140,11 +142,12 @@
         continue;
       }
       if (chem && s.slice(i, i + 2) === '→[' && (d = s.indexOf(']', i)) > 0) { flush(); out += '<span class="m-ar"><small>' + esc(s.slice(i + 2, d)) + '</small>→</span>'; i = d + 1; continue; } /* →[t°]: a condition over the arrow */
+      if (s[i] === '⇌') { flush(); out += REV; i++; continue; }
       if (!side.length && (m = (chem ? CUNIT : UNIT).exec(s.slice(i))) && !/[A-Za-z]/.test(s[i - 1] || '')) { out += m[0]; i += m[0].length; continue; }
       if (!side.length && /\d $/.test(s.slice(0, i)) && (m = /^(?:m|s)(?![A-Za-z(′])/.exec(s.slice(i)))) { out += m[0]; i += m[0].length; continue; } /* 28 m, 4 s */
       if ((m = /^`([^`]+)`/.exec(s.slice(i)))) { flush(); out += esc(m[1]); i += m[0].length; continue; } /* `x^2` is shown as typed */
       /* HF/F⁻ is an acid-base pair, not a fraction */
-      if (chem && s[i] === '/' && (/[⁺⁻]$/.test(s.slice(0, i)) || (/[A-Z][a-z]?[₀-₉]*[A-Z][A-Za-z₀-₉]*$/.test(s.slice(0, i)) && /^\/[A-Z][a-z]?[₀-₉]*[A-Z]/.test(s.slice(i))) || /^\/[A-Z][A-Za-z0-9₀-₉()]*[²³]?[⁺⁻]/.test(s.slice(i)))) { flush(); out += '/'; i++; continue; }
+      if (chem && s[i] === '/' && (/[⁺⁻]$/.test(s.slice(0, i)) || (/[A-Z][a-z]?[₀-₉]*[A-Z][A-Za-z₀-₉]*$/.test(s.slice(0, i)) && /^\/[A-Z][a-z]?[₀-₉]*[A-Z]/.test(s.slice(i))) || /^\/[A-Z][A-Za-z0-9₀-₉()]*[²³]?[⁺⁻]/.test(s.slice(i)) || (/(?:^|[^A-Za-z])[A-Z][a-z]?[₂-₉]$/.test(s.slice(0, i)) && /^\/[A-Z][a-z]?[₀-₉]*[A-Z]/.test(s.slice(i))) || /^\/(?:Pt|Ni|[HNO]₂)(?![A-Za-z])/.test(s.slice(i)))) { flush(); out += '/'; i++; continue; }
       m = /^( ?)\/\1/.exec(s.slice(i));
       if (m && side.length && (d = denominator(s, i + m[0].length))) {
         var only = side.length === 1 && side[0].k === 'grp' && !side[0].p;

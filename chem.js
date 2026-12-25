@@ -69,7 +69,7 @@
   function round(v) { return Math.round(v * 1000) / 1000; }
   function mass(f) { var a = atoms(f), t = 0; if (!a) return NaN; for (var e in a) t += BY[e].m * a[e]; return round(t); }
 
-  var ARROW = /\s*(?:->|=>|⟶|→|⇒|➝|➔|–>|—>|=)\s*/;
+  var ARROW = /\s*(?:->|=>|⟶|→|⇌|⇒|➝|➔|–>|—>|=)\s*/;
   /* '2H2 + O2 -> 2H2O' -> { sides: [[{k, f}], [{k, f}]] } or null */
   function equation(s) {
     s = plain(s).replace(/→\[[^\]]*\]/g, '→').replace(/\((?:s|l|g|aq)\)/gi, ' ');

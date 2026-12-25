@@ -147,5 +147,5 @@
     draw();
   }
 
-  window.NGTS_LAB = { bind: function (el, mx) { var n = el.dataset.lab; if (window.NGTS_CHEMLAB && NGTS_CHEMLAB[n]) NGTS_CHEMLAB[n](el, mx); else if (n === 'circle') circle(el, mx); else if (n === 'line') line(el, mx); else if (n === 'centers') centers(el, mx); else if (n.indexOf('graph:') === 0) window.NGTS_TOOLS.graph(el, mx, n.slice(6)); else if (n.indexOf('conic:') === 0) window.NGTS_CONIC.bind(el, mx, n.split(':')[1], n.split(':')[2] === 'o'); else move(el, mx, n.split(':')[1]); } };
+  window.NGTS_LAB = { bind: function (el, mx) { var n = el.dataset.lab; var c = n.split(':'); if (window.NGTS_CHEMLAB && NGTS_CHEMLAB[c[0]]) NGTS_CHEMLAB[c[0]](el, mx, c[1]); else if (n === 'circle') circle(el, mx); else if (n === 'line') line(el, mx); else if (n === 'centers') centers(el, mx); else if (n.indexOf('graph:') === 0) window.NGTS_TOOLS.graph(el, mx, n.slice(6)); else if (n.indexOf('conic:') === 0) window.NGTS_CONIC.bind(el, mx, n.split(':')[1], n.split(':')[2] === 'o'); else move(el, mx, n.split(':')[1]); } };
 })();
