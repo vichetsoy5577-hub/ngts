@@ -144,7 +144,7 @@
       if (!side.length && /\d $/.test(s.slice(0, i)) && (m = /^(?:m|s)(?![A-Za-z(′])/.exec(s.slice(i)))) { out += m[0]; i += m[0].length; continue; } /* 28 m, 4 s */
       if ((m = /^`([^`]+)`/.exec(s.slice(i)))) { flush(); out += esc(m[1]); i += m[0].length; continue; } /* `x^2` is shown as typed */
       /* HF/F⁻ is an acid-base pair, not a fraction */
-      if (chem && s[i] === '/' && (/[⁺⁻]$/.test(s.slice(0, i)) || /^\/[A-Z][A-Za-z0-9₀-₉()]*[²³]?[⁺⁻]/.test(s.slice(i)))) { flush(); out += '/'; i++; continue; }
+      if (chem && s[i] === '/' && (/[⁺⁻]$/.test(s.slice(0, i)) || (/[A-Z][a-z]?[₀-₉]*[A-Z][A-Za-z₀-₉]*$/.test(s.slice(0, i)) && /^\/[A-Z][a-z]?[₀-₉]*[A-Z]/.test(s.slice(i))) || /^\/[A-Z][A-Za-z0-9₀-₉()]*[²³]?[⁺⁻]/.test(s.slice(i)))) { flush(); out += '/'; i++; continue; }
       m = /^( ?)\/\1/.exec(s.slice(i));
       if (m && side.length && (d = denominator(s, i + m[0].length))) {
         var only = side.length === 1 && side[0].k === 'grp' && !side[0].p;
