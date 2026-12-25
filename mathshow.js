@@ -11,7 +11,7 @@
   var FN = /^(?:sin|cos|tan|cot|ln|log)(?![a-z])/;
   var UNIT = /^(?:m|km|cm)\/(?:s|h)(?![A-Za-z²³(])/;
   /* In chemistry everything stays upright except the quantities n and m; g/mol, mol/L ... stay on one line. */
-  var chem = false, CUNIT = /^(?:mol|kg|g|L|cm³|dm³)\/(?:mol|cm³|dm³|L|g)(?![A-Za-z²³(])/;
+  var chem = false, CUNIT = /^(?:mol|kg|g|L|cm³|dm³)\/(?:mol|cm³|dm³|mL|L|g)(?![A-Za-z²³(])/;
   var LIMITS = /^\(([^()→]+)→([^()→]+)\)/;
   var CLOSE = { '(': ')', '[': ']' };
 
@@ -143,6 +143,8 @@
       if (!side.length && (m = (chem ? CUNIT : UNIT).exec(s.slice(i))) && !/[A-Za-z]/.test(s[i - 1] || '')) { out += m[0]; i += m[0].length; continue; }
       if (!side.length && /\d $/.test(s.slice(0, i)) && (m = /^(?:m|s)(?![A-Za-z(′])/.exec(s.slice(i)))) { out += m[0]; i += m[0].length; continue; } /* 28 m, 4 s */
       if ((m = /^`([^`]+)`/.exec(s.slice(i)))) { flush(); out += esc(m[1]); i += m[0].length; continue; } /* `x^2` is shown as typed */
+      /* HF/F⁻ is an acid-base pair, not a fraction */
+      if (chem && s[i] === '/' && (/[⁺⁻]$/.test(s.slice(0, i)) || /^\/[A-Z][A-Za-z0-9₀-₉()]*[²³]?[⁺⁻]/.test(s.slice(i)))) { flush(); out += '/'; i++; continue; }
       m = /^( ?)\/\1/.exec(s.slice(i));
       if (m && side.length && (d = denominator(s, i + m[0].length))) {
         var only = side.length === 1 && side[0].k === 'grp' && !side[0].p;

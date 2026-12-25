@@ -116,8 +116,8 @@
   function ansHtml(q, given) {
     return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, given)) || (q.type === 'long' ? esc(given) : mx(chem && q.type === 'short' ? CHEM.typed(given) : given));
   }
-  function dataTable(rows) {
-    return '<div class="tabwrap"><table class="dt">' + rows.map(function (r) {
+  function dataTable(rows, wrap) {
+    return '<div class="tabwrap"><table class="dt' + (wrap ? ' tw' : '') + '">' + rows.map(function (r) {
       return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + mx(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>';
     }).join('') + '</table></div>';
   }
@@ -659,7 +659,7 @@
     if (b.rule) return '<div class="box rule"><div class="bl">' + esc(t('rule')) + '</div><p>' + two(b.rule) + '</p></div>';
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
     if (b.vt) return varTable(b.vt);
-    if (b.tb) return dataTable(b.tb);
+    if (b.tb) return dataTable(b.tb, b.wrap);
     if (b.pt) return CHEM.table(b.pt);
     if (b.balls) return CHEM.balls(b.balls);
     if (b.ph) return CHEM.ph();
