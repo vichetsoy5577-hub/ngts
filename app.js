@@ -111,7 +111,10 @@
   /* Math display lives in mathshow.js. */
   /* Chemistry pages set chem, so formulas and units are drawn upright. */
   var CHEM = window.NGTS_CHEM, chem = false;
-  function mx(s) { return window.mathShow(s, chem); }
+  /* Physics pages set phys: formulas are between dollar signs, see physics.js. */
+  var PHYS = window.NGTS_PHYS, phys = false;
+  function mx(s) { return phys ? PHYS.text(s) : window.mathShow(s, chem); }
+  function setSubject(s) { chem = s === 'chemistry' || /គីមី/.test(s); phys = s === 'physics' || /រូបវិទ្យា/.test(s); }
   /* A typed answer, drawn as math when it is math. */
   function ansHtml(q, given) {
     return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, given)) || (q.type === 'long' ? esc(given) : mx(chem && q.type === 'short' ? CHEM.typed(given) : given));
@@ -144,6 +147,8 @@
     if (d) return [String(text).slice(0, d.index), dataTable(d[1].split(';').map(function (r) { return r.split(',').map(function (c) { return c.trim(); }); }))];
     var g = /\s*⟪geo ([^⟫]*)⟫\s*$/.exec(String(text || '')); /* ⟪geo A 0 0; B 6 0; C 0 4; ABCA⟫: a figure, see geo() in draw.js */
     if (g) return [String(text).slice(0, g.index), '<div class="fig">' + NGTS_DRAW.geo(g[1]) + '</div>'];
+    var n = /\s*⟪pic (\w+) ([\d.]+)⟫\s*$/.exec(String(text || '')); /* ⟪pic NAME WIDTH⟫: a figure from a book */
+    if (n) return [String(text).slice(0, n.index), window.NGTS_PICS[n[1]] ? '<div class="pics"><div style="width:' + Math.round(n[2] * 3.6) + 'px">' + NGTS_PICS[n[1]][1] + '</div></div>' : ''];
     var m = /\s*⟪fig ([^|⟫]*)\|([^⟫]*)⟫\s*$/.exec(String(text || ''));
     if (!m) return [String(text || ''), ''];
     return [String(text).slice(0, m.index), '<div class="fig">' + NGTS_DRAW.picture(m[2], m[1]) + '</div>'];
@@ -500,7 +505,7 @@
     loading();
     api.get(id).then(function (d) {
       var ex = d.exercise, qs = d.questions || [];
-      chem = ex.subject === 'chemistry';
+      setSubject(ex.subject);
       var draftKey = 'draft_' + id, answers = load(draftKey, {});
       var tt = title(ex);
 
@@ -600,6 +605,7 @@
         btn.disabled = true; btn.textContent = t('sending');
         var sent = answers; /* chemistry: one standard spelling, so H₂O and H2O are marked the same */
         if (chem) { sent = Object.assign({}, answers); qs.forEach(function (q) { if (q.type === 'short' && sent[q.n]) sent[q.n] = CHEM.send(sent[q.n], q.question); }); }
+        if (phys) { sent = Object.assign({}, answers); qs.forEach(function (q) { if (q.type === 'short' && sent[q.n]) sent[q.n] = PHYS.send(sent[q.n], q.question); }); }
         api.submit({ token: token, school: BRAND.id, name: student.name, grade: student.grade, track: student.track || '', className: student.className || '', exerciseId: id, answers: sent })
           .then(function (res) {
             var h = history();
@@ -658,6 +664,7 @@
     if (b.def) return '<div class="box def"><div class="bl">' + esc(t('def')) + '</div><p>' + two(b.def) + '</p></div>';
     if (b.rule) return '<div class="box rule"><div class="bl">' + esc(t('rule')) + '</div><p>' + two(b.rule) + '</p></div>';
     if (b.note) return '<div class="box note"><div class="bl">' + esc(t('note')) + '</div><p>' + two(b.note) + '</p></div>';
+    if (b.phys) return PHYS.block(b.phys); /* the Grade 8 physics book, see lessons-phys8.js */
     if (b.html) return '<div class="bk">' + b.html + '</div>'; /* the school's own book content, see lessons-chem8.js */
     if (b.xh) return '<div class="box ex bk"><div class="bl">' + esc(b.xh) + '</div><div class="exq">' + b.q + '</div>' +
       '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' + b.s + '</div></div>';
@@ -679,7 +686,7 @@
   function viewLesson(id) {
     var f = findLesson(id);
     if (!f) { location.hash = '#home'; return; }
-    chem = f.c.subject === 'chemistry';
+    setSubject(f.c.subject);
     var c = f.c, l = f.l, ct = title(c), lt = title(l), k = 0;
     var body = l.sections.map(function (sec) {
       return '<section class="card lesson' + (sec.important ? ' imp' : '') + '"><h2>' + (sec.important ? '<span class="impb">' + esc(t('important')) + '</span>' : '') + two(sec.h) + '</h2>' + sec.blocks.map(function (b) { return block(b, k++); }).join('') + '</section>';
@@ -760,7 +767,7 @@
     var back = '<a class="back" href="#teacher" id="tback">‹ ' + esc(t('back')) + '</a>';
     loading();
     post({ action: 'teacher_sub', code: tcode, submission_id: id }).then(function (d) {
-      chem = /គីមី/.test(d.sub.exercise);
+      setSubject(d.sub.exercise);
       var s = d.sub, auto = 0, got = 0, wait = 0;
       var cards = (d.answers || []).map(function (a, i) {
         var cls, tag;
@@ -814,7 +821,7 @@
       var body;
       if (tTab === 'grade') {
         body = d.pending.length ? d.pending.map(function (p, i) {
-          chem = /គីមី/.test(p.exercise);
+          setSubject(p.exercise);
           return '<div class="card"><div class="qnum"><span>' + esc(p.name) + ' · ' + esc(classLabel(p.grade, p.track)) + (p.className ? ' · ' + esc(p.className) : '') + '</span><span>' + esc(p.exercise) + '</span></div>' +
             '<p class="qtext" style="font-size:15px">' + qhtml(p.question) + '</p>' + (p.type === 'draw' && p.answer ? NGTS_DRAW.picture(p.answer, p.grid) : '<div class="answerbox">' + esc(p.answer || t('none')) + '</div>') +
             (p.guide ? '<p class="ans muted">' + esc(t('guide')) + ': ' + esc(p.guide) + '</p>' : '') +
@@ -898,7 +905,7 @@
 
   /* ---------- router ---------- */
   function route() {
-    setBanner(); chem = false;
+    setBanner(); chem = phys = false;
     var h = location.hash.replace(/^#\/?/, '');
     var m = h.match(/^ex[-\/](.+)$/);
     if (m) return viewExercise(decodeURIComponent(m[1]));

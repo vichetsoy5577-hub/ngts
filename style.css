@@ -511,3 +511,10 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 .bk .bfig { margin: 10px 0 14px; text-align: center; } .bk .bsv { overflow-x: auto; background: #fff; border-radius: 12px; padding: 8px 6px; } .bk .bsv > div { margin: 0 auto; max-width: 100%; } .bk svg { display: block; width: 100%; height: auto; }
 .bk svg text { font-family: 'Cambria Math', 'STIX Two Text', 'Times New Roman', 'Kantumruy Pro', sans-serif; letter-spacing: 0; } .bk figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .bk .btb th { text-align: center; } .bk .btb td, .bk .btb th { white-space: normal; min-width: 64px; }
+
+/* Physics (physics.js): formulas from the book and its figures */
+.th { padding-left: .18em; } .fm.nb { white-space: nowrap; } .phys .m-rs { width: .64em; height: 100%; } .qq { display: inline-block; width: 1.6em; } .fm sub, .fm sup { font-size: .7em; line-height: 0; } .fm .u { font-style: normal; white-space: nowrap; }
+.phys .fm, .qtext .fm, .opt .fm, .goals .fm, .ans .fm { font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', 'Kantumruy Pro', serif; } .fm .m-v { font-style: italic; }
+.phys .pics .k { font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Battambang', sans-serif; } .pics .h { stroke: #fff; stroke-width: .7; paint-order: stroke; stroke-linejoin: round; }
+.phys .pics .a, .phys .pics .b { font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', 'Kantumruy Pro', serif; } .phys .pics { background: #fff; }
+.phys .tabwrap { margin-bottom: 10px; } .phys .solbox p:last-child { margin-bottom: 0; } .phys .box .sol { margin-top: 4px; }
