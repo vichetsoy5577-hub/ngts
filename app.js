@@ -93,7 +93,9 @@
     chemistry: { km: 'គីមីវិទ្យា', en: 'Chemistry', icon: 'H₂O' },
     biology: { km: 'ជីវវិទ្យា', en: 'Biology', icon: '❦' },
     history: { km: 'ប្រវត្តិវិទ្យា', en: 'History', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5M5 19.5h14M7 10v7M12 10v7M17 10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    geography: { km: 'ភូមិវិទ្យា', en: 'Geography', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+    geography: { km: 'ភូមិវិទ្យា', en: 'Geography', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    civics: { km: 'សីលធម៌-ពលរដ្ឋវិជ្ជា', en: 'Moral and civic education', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3.2 3.2 0 0 0 6 0zM19 7l-3 7a3.2 3.2 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    earth: { km: 'ផែនដី និងបរិស្ថានវិទ្យា', en: 'Earth and environmental science', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 19l7-12 4 7 2-3 7 8zM7 10.5l2 1.5 2-1.5M18 4a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
   };
 
   /* ---------- storage ---------- */

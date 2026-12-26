@@ -131,6 +131,8 @@ textarea { min-height: 120px; resize: vertical; }
 .s-physics { background: #f1ecfe; color: #6d28d9; }
 .s-history { background: #fbeee6; color: #a3481c; }
 .s-geography { background: #e6f3fb; color: #0369a1; }
+.s-civics { background: #f3ecfb; color: #7a3db0; }
+.s-earth { background: #f5eee4; color: #8a5a1e; }
 .s-chemistry { background: #e6f7f7; color: #0f766e; }
 .s-biology { background: #eaf7ec; color: #15803d; }
 
