@@ -91,7 +91,8 @@
     english: { km: 'ភាសាអង់គ្លេស', en: 'English', icon: 'Aa' },
     physics: { km: 'រូបវិទ្យា', en: 'Physics', icon: '⚛' },
     chemistry: { km: 'គីមីវិទ្យា', en: 'Chemistry', icon: 'H₂O' },
-    biology: { km: 'ជីវវិទ្យា', en: 'Biology', icon: '❦' }
+    biology: { km: 'ជីវវិទ្យា', en: 'Biology', icon: '❦' },
+    history: { km: 'ប្រវត្តិវិទ្យា', en: 'History', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5M5 19.5h14M7 10v7M12 10v7M17 10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
   };
 
   /* ---------- storage ---------- */
@@ -474,7 +475,7 @@
           return '<a class="step" href="#lesson-' + encodeURIComponent(l.id) + '"><span class="dot lesson">' + kmNum(l.n) + '</span><span class="body"><div class="t">' + esc(t('lesson')) + ' ' + kmNum(l.n) + ' · ' + esc(lt[0]) + '</div>' +
             '<div class="meta">' + esc(t('readLesson')) + '</div></span></a>' + (l.practice || []).map(function (id) { return exRow(id, 'prac'); }).join('');
         }).join('') + (c.tests || []).map(function (id) { return exRow(id, 'test'); }).join('');
-        return '<details class="card chap" data-ch="' + esc(c.id) + '"' + (c.id === firstOpen ? ' open' : '') + '><summary class="chaphead"><span class="ico s-' + esc(c.subject) + '">' + esc((SUBJ[c.subject] || { icon: '✎' }).icon) + '</span><div><div class="muted" style="font-size:13px">' +
+        return '<details class="card chap" data-ch="' + esc(c.id) + '"' + (c.id === firstOpen ? ' open' : '') + '><summary class="chaphead"><span class="ico s-' + esc(c.subject) + '">' + (SUBJ[c.subject] || { icon: '✎' }).icon + '</span><div><div class="muted" style="font-size:13px">' +
           esc(subjName(c.subject)) + ' · ' + esc(classLabel(c.grade, c.track)) + '</div><h2>' + (c.label === false ? '' : esc(c.label || (t('chapter') + ' ' + kmNum(c.n))) + ' · ') + esc(tt[0]) + '</h2>' +
           (tt[1] ? '<div class="t2">' + esc(tt[1]) + '</div>' : '') +
           (ids.length ? '<div class="prog"><i><b style="width:' + Math.round(100 * done / ids.length) + '%"></b></i>' + kmNum(done) + '/' + kmNum(ids.length) + '</div>' : '') +
@@ -484,7 +485,7 @@
       var cards = shown.map(function (e) {
         var tt = title(e), b = bestFor(e.id), s = SUBJ[e.subject] || { icon: '✎' };
         var badge = b ? '<span class="badge' + (b.pending ? '' : (b.score / b.max >= 0.8 ? ' good' : '')) + '">' + kmNum(b.score) + '/' + kmNum(b.max) + '</span>' : '';
-        return '<a class="ex" href="#ex-' + encodeURIComponent(e.id) + '"><span class="ico s-' + esc(e.subject) + '">' + esc(s.icon) + '</span>' +
+        return '<a class="ex" href="#ex-' + encodeURIComponent(e.id) + '"><span class="ico s-' + esc(e.subject) + '">' + s.icon + '</span>' +
           '<span class="body"><div class="t">' + esc(tt[0]) + '</div>' + (tt[1] ? '<div class="t2">' + esc(tt[1]) + '</div>' : '') +
           '<div class="meta">' + esc(subjName(e.subject)) + ' · ' + esc(t('gradeN')) + ' ' + kmNum(e.grade) + ' · ' + kmNum(e.count) + ' ' + esc(t('questions')) +
           (e.minutes ? ' · ' + kmNum(e.minutes) + ' ' + esc(t('min')) : '') + '</div></span>' + badge + '</a>';

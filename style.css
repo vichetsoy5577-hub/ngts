@@ -129,6 +129,7 @@ textarea { min-height: 120px; resize: vertical; }
 .s-khmer { background: #fdeee8; color: #c2410c; }
 .s-english { background: #eef6e8; color: #3f7d1c; }
 .s-physics { background: #f1ecfe; color: #6d28d9; }
+.s-history { background: #fbeee6; color: #a3481c; }
 .s-chemistry { background: #e6f7f7; color: #0f766e; }
 .s-biology { background: #eaf7ec; color: #15803d; }
 
@@ -526,3 +527,6 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 .only .rev:not(.bad) { display: none; }
 #onlyBad { margin: 0 0 12px; }
 .see { font-size: 13px; color: var(--blue-dark); }
+/* History (lessons-hist12.js) */
+.dt.hist { width: 100%; } .dt.hist td:first-child { font-weight: 600; } .dt.hist th, .dt.hist td { text-align: left; min-width: 96px; vertical-align: top; }
+.bk .hh { margin: 14px 0 8px; font-weight: 700; color: var(--blue-dark); } .bk .solbox .hh:first-child { margin-top: 0; }
