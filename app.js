@@ -92,7 +92,8 @@
     physics: { km: 'រូបវិទ្យា', en: 'Physics', icon: '⚛' },
     chemistry: { km: 'គីមីវិទ្យា', en: 'Chemistry', icon: 'H₂O' },
     biology: { km: 'ជីវវិទ្យា', en: 'Biology', icon: '❦' },
-    history: { km: 'ប្រវត្តិវិទ្យា', en: 'History', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5M5 19.5h14M7 10v7M12 10v7M17 10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+    history: { km: 'ប្រវត្តិវិទ្យា', en: 'History', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5M5 19.5h14M7 10v7M12 10v7M17 10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    geography: { km: 'ភូមិវិទ្យា', en: 'Geography', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
   };
 
   /* ---------- storage ---------- */
@@ -439,8 +440,8 @@
     Promise.all([api.list(), meP]).then(function (all2) { return all2[0]; }).then(function (d) {
       var all = d.exercises || [];
       var subjects = [];
-      all.forEach(function (e) { if (subjects.indexOf(e.subject) < 0) subjects.push(e.subject); });
-      (window.NGTS_CHAPTERS || []).forEach(function (c) { if (subjects.indexOf(c.subject) < 0) subjects.push(c.subject); });
+      all.forEach(function (e) { if (forMe(e.grade, trackOf(e.id)) && subjects.indexOf(e.subject) < 0) subjects.push(e.subject); });
+      (window.NGTS_CHAPTERS || []).forEach(function (c) { if (forMe(c.grade, c.track || '') && subjects.indexOf(c.subject) < 0) subjects.push(c.subject); });
       if (filter.subject !== 'all' && subjects.indexOf(filter.subject) < 0) filter.subject = 'all';
       var shown = all.filter(function (e) {
         return forMe(e.grade, trackOf(e.id)) && (filter.subject === 'all' || e.subject === filter.subject);
