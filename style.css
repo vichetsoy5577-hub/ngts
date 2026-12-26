@@ -518,3 +518,11 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 .phys .pics .k { font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Khmer OS Battambang', sans-serif; } .pics .h { stroke: #fff; stroke-width: .7; paint-order: stroke; stroke-linejoin: round; }
 .phys .pics .a, .phys .pics .b { font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', 'Kantumruy Pro', serif; } .phys .pics { background: #fff; }
 .phys .tabwrap { margin-bottom: 10px; } .phys .solbox p:last-child { margin-bottom: 0; } .phys .box .sol { margin-top: 4px; }
+
+/* ---- What is wrong in an answer ---- */
+.why { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; overflow-x: auto; }
+.why p { margin: 2px 0 0; line-height: 1.9; }
+.why .typed { font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', serif; white-space: nowrap; }
+.only .rev:not(.bad) { display: none; }
+#onlyBad { margin: 0 0 12px; }
+.see { font-size: 13px; color: var(--blue-dark); }

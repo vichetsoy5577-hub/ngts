@@ -42,7 +42,7 @@
       waitN: 'គ្រូនឹងដាក់ពិន្ទុ {n} សំណួរទៀត។',
       correct: 'ត្រូវ', wrong: 'ខុស', waiting: 'រង់ចាំគ្រូ',
       yourAns: 'ចម្លើយរបស់អ្នក', rightAns: 'ចម្លើយត្រឹមត្រូវ', none: '(មិនបានឆ្លើយ)',
-      again: 'ធ្វើម្តងទៀត', toList: 'លំហាត់ផ្សេងទៀត', myResults: 'លទ្ធផលរបស់ខ្ញុំ',
+      again: 'ធ្វើម្តងទៀត', whatWrong: 'អ្វីដែលខុស', wrongOnly: 'មើលតែចំណុចខុស', showAll: 'មើលទាំងអស់', seeMine: 'មើលចម្លើយ និងកំហុស', savedHint: 'ចុចលើលំហាត់ ដើម្បីមើលចម្លើយរបស់អ្នក និងអ្វីដែលខុស។ ចម្លើយរក្សាទុកក្នុងឧបករណ៍នេះ។', needBr: 'បើភាគយក ឬភាគបែងមានច្រើនតួ ត្រូវដាក់វង់ក្រចក ឧទាហរណ៍ (x + 1)/(x − 2) ឬ 1/(2√x)', toList: 'លំហាត់ផ្សេងទៀត', myResults: 'លទ្ធផលរបស់ខ្ញុំ',
       noResults: 'អ្នកមិនទាន់បានធ្វើលំហាត់ទេ។', best: 'ល្អបំផុត',
       demo: 'កំណែសាកល្បង៖ ចម្លើយមិនទាន់ត្រូវបានរក្សាទុកទេ។',
       loadErr: 'មិនអាចភ្ជាប់បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។', retry: 'ព្យាយាមម្តងទៀត',
@@ -117,7 +117,7 @@
   function setSubject(s) { chem = s === 'chemistry' || /គីមី/.test(s); phys = s === 'physics' || /រូបវិទ្យា/.test(s); }
   /* A typed answer, drawn as math when it is math. */
   function ansHtml(q, given) {
-    return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, given)) || (q.type === 'long' ? esc(given) : mx(chem && q.type === 'short' ? CHEM.typed(given) : given));
+    return (/^(?:expr|factor|rad|eq|point)$/.test(q.type) && mathShowTyped(q.type, String(NGTS_ANS.tidy(q, given, 'math')))) || (q.type === 'long' ? esc(given) : mx(chem && q.type === 'short' && !/^\s*[A-Za-z_]+\s*=\s*[\d.,]+(?:\s*[A-Za-z\/]+)?\s*$/.test(given) ? CHEM.typed(given) : given));
   }
   function dataTable(rows, wrap) {
     return '<div class="tabwrap"><table class="dt' + (wrap ? ' tw' : '') + '">' + rows.map(function (r) {
@@ -180,6 +180,20 @@
     return s;
   }
   function kmNum(n) { return lang === 'km' ? String(n).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }) : String(n); }
+
+  /* The last answers sent from this device, so a student can open them again: { id, at, ex, qs, answers, res } */
+  function sk() { return 'sent_' + (student && student.username ? student.username : ''); }
+  function saveSent(x) {
+    var l = [x].concat(load(sk(), [])).slice(0, 40);
+    for (; l.length; l.pop()) { /* drawings can fill the storage: drop the oldest until it fits */
+      try { localStorage.setItem(BRAND.key + sk(), JSON.stringify(l)); return; } catch (e) {}
+    }
+  }
+  /* The school sheet and this device write the time separately, so the nearest one within 15 minutes is the same work. */
+  function findSent(id, at) {
+    return load(sk(), []).filter(function (x) { return x.id === id && Math.abs(x.at - at) < 9e5; })
+      .sort(function (a, b) { return Math.abs(a.at - at) - Math.abs(b.at - at); })[0];
+  }
 
   /* ---------- grading (demo mode only; keep in step with Code.gs) ---------- */
   function norm(s) {
@@ -555,8 +569,11 @@
       function preview(n) {
         var el = document.getElementById('pv' + n), q = qs.filter(function (x) { return String(x.n) === String(n); })[0];
         if (!el || !q) return;
-        var v = String(answers[n] || ''), h = /[\/√^⁰¹²³⁴-⁹]|sqrt/.test(v) ? (q.type === 'short' ? mx(v) : mathShowTyped(q.type, v)) : '';
+        var v = String(answers[n] || '');
+        if (ex.subject === 'math') v = String(NGTS_ANS.tidy(q, v, 'math'));
+        var h = /[\/√^⁰¹²³⁴-⁹]|sqrt/.test(v) ? (q.type === 'short' ? mx(v) : mathShowTyped(q.type, v)) : '';
         if (chem && q.type === 'short') h = /[A-Za-z]\s*[\d()₀-₉]|[→=]|->/.test(v) || CHEM.badCase(v) ? mx(CHEM.typed(v)) + (CHEM.badCase(v) ? '<div class="hint">' + esc(t('caseHint')) + '</div>' : '') : '';
+        if (h && /^(?:expr|factor|rad)$/.test(q.type) && NGTS_ANS.unsure(v)) h += '<div class="hint">' + mx(t('needBr')) + '</div>';
         el.innerHTML = h ? '<span class="muted">' + esc(t('preview')) + '</span> ' + h : '';
         el.hidden = !h;
       }
@@ -603,14 +620,19 @@
         ask(missing ? t('confirmEmpty', kmNum(missing)) : t('confirmSend')).then(function (yes) {
         if (!yes) return;
         btn.disabled = true; btn.textContent = t('sending');
-        var sent = answers; /* chemistry: one standard spelling, so H₂O and H2O are marked the same */
-        if (chem) { sent = Object.assign({}, answers); qs.forEach(function (q) { if (q.type === 'short' && sent[q.n]) sent[q.n] = CHEM.send(sent[q.n], q.question); }); }
-        if (phys) { sent = Object.assign({}, answers); qs.forEach(function (q) { if (q.type === 'short' && sent[q.n]) sent[q.n] = PHYS.send(sent[q.n], q.question); }); }
+        /* what the student means, in the form the marking reads: x^² is x², f′(x) = 2x is 2x, 3 cm is 3 */
+        var sent = Object.assign({}, answers), kind = chem ? 'chemistry' : phys ? 'physics' : 'math';
+        qs.forEach(function (q) { if (sent[q.n]) sent[q.n] = NGTS_ANS.tidy(q, sent[q.n], kind); });
+        /* chemistry: one standard spelling, so H₂O and H2O are marked the same */
+        if (chem) { qs.forEach(function (q) { if (q.type === 'short' && sent[q.n]) sent[q.n] = CHEM.send(sent[q.n], q.question); }); }
+        if (phys) { qs.forEach(function (q) { if (q.type === 'short' && sent[q.n]) sent[q.n] = PHYS.send(sent[q.n], q.question); }); }
         api.submit({ token: token, school: BRAND.id, name: student.name, grade: student.grade, track: student.track || '', className: student.className || '', exerciseId: id, answers: sent })
           .then(function (res) {
             var h = history();
             h.unshift({ id: id, title_en: ex.title_en, title_km: ex.title_km, score: res.score, max: res.max, pending: res.pending, at: Date.now() });
             store(hk(), h.slice(0, 100));
+            saveSent({ id: id, at: h[0].at, ex: { id: ex.id || id, subject: ex.subject, title_km: ex.title_km, title_en: ex.title_en }, answers: Object.assign({}, answers), res: res,
+              qs: qs.map(function (q) { return { n: q.n, type: q.type, question: q.question, options: q.type === 'plot' || q.type === 'draw' ? q.options : [] }; }) });
             store(draftKey, {});
             viewResult(ex, qs, answers, res);
           })
@@ -620,7 +642,8 @@
     }).catch(function (e) { failed(e, function () { viewExercise(id); }); });
   }
 
-  function viewResult(ex, qs, answers, res) {
+  function viewResult(ex, qs, answers, res, at) {
+    var kind = chem ? 'chemistry' : phys ? 'physics' : 'math';
     var auto = res.max - res.results.filter(function (r) { return r.correct === null; }).reduce(function (s, r) { return s + r.max; }, 0);
     var pct = auto ? Math.round(res.score / auto * 100) : 0;
     var msg = pct >= 80 ? t('great') : pct >= 50 ? t('good') : t('tryMore');
@@ -633,21 +656,36 @@
       else if (r.correct) { cls = 'good'; tag = t('correct'); }
       else { cls = 'bad'; tag = t('wrong'); }
       var given = String(answers[q.n] || '').trim();
+      var why = r.correct === false && r.answer ? NGTS_ANS.why(q, given, r.answer, kind) : '';
       return '<div class="card rev ' + cls + '"><div class="qnum"><span>' + kmNum(i + 1) + '.</span><span class="tag ' + cls + '">' + esc(tag) + '</span></div>' +
         '<p class="qtext" style="font-size:15px">' + qhtml(q.question) + '</p>' +
         (q.type === 'draw' || q.type === 'plot' ? '<p class="ans">' + esc(t('yourAns')) + ':' + (given ? '</p>' + NGTS_DRAW.picture(given, q.options) : ' <b>' + esc(t('none')) + '</b></p>') :
         '<p class="ans">' + esc(t('yourAns')) + ': <b>' + (given ? ansHtml(q, given) : esc(t('none'))) + '</b></p>') +
-        (r.correct === false && r.answer ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + mx(r.answer) + '</b></p>' : '') + '</div>';
+        (r.correct === false && r.answer ? '<p class="ans">' + esc(t('rightAns')) + ': <b>' + mx(r.answer) + '</b></p>' : '') +
+        (why ? '<div class="why"><b>' + esc(t('whatWrong')) + '</b><p>' + why + '</p></div>' : '') + '</div>';
     }).join('');
+    var bad = res.results.filter(function (r) { return r.correct === false; }).length;
 
-    render('<div class="card score"><div class="ring" style="--p:' + pct + '"><div>' + kmNum(pct) + '%</div></div>' +
+    render((at ? '<a class="back" href="#results">‹ ' + esc(t('back')) + '</a>' : '') + '<div class="card score"><div class="ring" style="--p:' + pct + '"><div>' + kmNum(pct) + '%</div></div>' +
       '<div class="pts">' + kmNum(res.score) + ' / ' + kmNum(auto) + ' ' + esc(t('pts')) + '</div>' +
       '<div class="lgrow">' + esc(t('letter')) + ' ' + letterBadge(res.score, auto) + ' <span class="muted">' + esc(letterOf(res.score, auto)[2]) + '</span></div>' +
       '<div class="msg">' + esc(msg) + '</div>' +
       (res.pending ? '<div class="pending">' + esc(t('waitN', kmNum(res.pending))) + ' ' + esc(t('letterAfter')) + '</div>' : '') +
-      '<p class="muted" style="margin:10px 0 0;font-size:14px">' + esc(tt[0]) + '</p></div>' + rev +
+      '<p class="muted" style="margin:10px 0 0;font-size:14px">' + esc(tt[0]) + '</p>' + (at ? '<p class="muted" style="margin:2px 0 0;font-size:13px">' + esc(when(at)) + '</p>' : '') + '</div>' +
+      (bad && bad < qs.length ? '<button type="button" class="btn ghost block" id="onlyBad">' + esc(t('wrongOnly')) + ' (' + kmNum(bad) + ')</button>' : '') + '<div id="revs">' + rev + '</div>' +
       '<div class="row"><a class="btn ghost" href="#ex-' + encodeURIComponent(ex.id) + '" id="again">' + esc(t('again')) + '</a><a class="btn" href="#home">' + esc(t('toList')) + '</a></div>');
-    document.getElementById('again').onclick = function (e) { e.preventDefault(); viewExercise(ex.id); };
+    document.getElementById('again').onclick = function (e) { e.preventDefault(); if (at) location.hash = '#ex-' + encodeURIComponent(ex.id); else viewExercise(ex.id); };
+    var ob = document.getElementById('onlyBad');
+    if (ob) ob.onclick = function () { var on = document.getElementById('revs').classList.toggle('only'); ob.textContent = on ? t('showAll') : t('wrongOnly') + ' (' + kmNum(bad) + ')'; };
+  }
+
+  function when(at) { var d = new Date(at), l = lang === 'km' ? 'km-KH' : 'en-GB'; return d.toLocaleDateString(l) + ' ' + d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' }); }
+  /* Work sent before: the student's own answers, the right ones and what was wrong. */
+  function viewSent(at) {
+    var x = student && load(sk(), []).filter(function (s) { return s.at === at; })[0];
+    if (!x) return viewResults();
+    setSubject(x.ex.subject);
+    viewResult(x.ex, x.qs, x.answers, x.res, x.at);
   }
 
   function findLesson(id) {
@@ -713,15 +751,15 @@
   }
 
   function viewResults() {
-    var h = history();
+    var h = history(), saved = false;
     var items = h.map(function (r) {
-      var d = new Date(r.at);
-      return '<a class="item" style="text-decoration:none;color:inherit" href="#ex-' + encodeURIComponent(r.id) + '"><div><div class="t">' + esc(lang === 'km' ? (r.title_km || r.title_en) : (r.title_en || r.title_km)) + '</div>' +
-        '<div class="m">' + esc(d.toLocaleDateString(lang === 'km' ? 'km-KH' : 'en-GB')) + ' ' + esc(d.toLocaleTimeString(lang === 'km' ? 'km-KH' : 'en-GB', { hour: '2-digit', minute: '2-digit' })) +
-        (r.pending ? ' · ' + esc(t('waiting')) : '') + '</div></div><span class="badge">' + kmNum(r.score) + '/' + kmNum(r.max) + '</span>' + (r.pending ? '' : letterBadge(r.score, r.max)) + '</a>';
+      var mine = findSent(r.id, r.at); if (mine) saved = true;
+      return '<a class="item" style="text-decoration:none;color:inherit" href="' + (mine ? '#my-' + mine.at : '#ex-' + encodeURIComponent(r.id)) + '"><div><div class="t">' + esc(lang === 'km' ? (r.title_km || r.title_en) : (r.title_en || r.title_km)) + '</div>' +
+        '<div class="m">' + esc(when(r.at)) +
+        (r.pending ? ' · ' + esc(t('waiting')) : '') + '</div>' + (mine ? '<div class="see">' + esc(t('seeMine')) + ' ›</div>' : '') + '</div><span class="badge">' + kmNum(r.score) + '/' + kmNum(r.max) + '</span>' + (r.pending ? '' : letterBadge(r.score, r.max)) + '</a>';
     }).join('');
     render('<a class="back" href="#home">‹ ' + esc(t('back')) + '</a><h1>' + esc(t('myResults')) + '</h1>' +
-      (items ? '<div class="list">' + items + '</div>' : '<div class="card empty">' + esc(t('noResults')) + '</div>'));
+      (saved ? '<p class="muted">' + esc(t('savedHint')) + '</p>' : '') + (items ? '<div class="list">' + items + '</div>' : '<div class="card empty">' + esc(t('noResults')) + '</div>'));
   }
 
   /* ---------- teacher ---------- */
@@ -913,6 +951,8 @@
     if (lm) return viewLesson(decodeURIComponent(lm[1]));
     var tm = h.match(/^tool-(\w+)$/);
     if (tm) return viewTool(tm[1]);
+    var sm = h.match(/^my-(\d+)$/);
+    if (sm) return viewSent(Number(sm[1]));
     if (h === 'results') return viewResults();
     if (h === 'teacher') return viewTeacher();
     viewHome();
