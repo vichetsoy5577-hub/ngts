@@ -160,8 +160,8 @@
   function qhtml(s) { var f = figSplit(split2(s)[0]); return mx(f[0]) + '</p>' + f[1] + '<p hidden>'; }
   function title(ex) { return [ex.title_km || ex.title_en, '']; }
   function subjName(s) { return (SUBJ[s] || { km: s, en: s })[lang]; }
-  /* Grade 12 has two tracks. Exercise ids M12S-… are science, M12H-… are social science. */
-  function trackOf(id) { return /^M12S-/.test(id) ? 'sci' : /^M12H-/.test(id) ? 'soc' : ''; }
+  /* Grade 12 has two tracks. Exercise ids X12S-… are science only, X12H-… are social science only. */
+  function trackOf(id) { return /^[A-Z]12S-/.test(id) ? 'sci' : /^[A-Z]12H-/.test(id) ? 'soc' : ''; }
   function classLabel(g, tr) { return t('gradeN') + ' ' + kmNum(g) + (Number(g) === 12 && tr ? ' ' + t(tr) : ''); }
   function forMe(grade, tr) { return Number(grade) === Number(student.grade) && (Number(grade) !== 12 || !student.track || !tr || tr === student.track); }
   function classOptions(sel) {

@@ -528,5 +528,10 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 #onlyBad { margin: 0 0 12px; }
 .see { font-size: 13px; color: var(--blue-dark); }
 /* History (lessons-hist12.js) */
-.dt.hist { width: 100%; } .dt.hist td:first-child { font-weight: 600; } .dt.hist th, .dt.hist td { text-align: left; min-width: 96px; vertical-align: top; }
+.dt.hist, .dt.cmp { width: 100%; } .dt.hist td:first-child { font-weight: 600; } .dt.hist th, .dt.hist td, .dt.cmp th, .dt.cmp td { text-align: left; min-width: 96px; vertical-align: top; }
 .bk .hh { margin: 14px 0 8px; font-weight: 700; color: var(--blue-dark); } .bk .solbox .hh:first-child { margin-top: 0; }
+
+/* Biology lesson figures: labelled drawings that scale with the page */
+.fig:has(.biofig) { max-width: none; }
+.biofig { display: block; width: 100%; height: auto; margin: 0 auto; color: var(--ink, currentColor); font-family: inherit; }
+.dt.cmp { table-layout: fixed; } .dt.cmp td { width: 50%; }
