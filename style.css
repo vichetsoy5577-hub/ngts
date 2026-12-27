@@ -560,3 +560,24 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 /* lists of the younger grades' lessons (story.js) */
 .klist { margin: 0 0 12px; padding-left: 22px; } .klist li { margin: 4px 0; line-height: 1.9; } .klist li::marker { color: var(--blue); }
 @media (max-width: 560px) { .dt { font-size: 14.5px; } .dt th, .dt td { padding: 6px 6px; } }
+/* a picture for every section, see scene.js */
+.scene { max-width: 560px; margin: 4px auto 16px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #f7fbff; color: #12263a; }
+.scene svg { display: block; width: 100%; height: auto; }
+.scene .semo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.scene.cover { max-width: none; margin: 0 0 14px; } .scene.cover svg { max-height: 300px; }
+.scene b { font-weight: 700; } .sword { font-size: 21px; line-height: 1.3; color: #0b63a8; }
+.sflow { display: flex; align-items: flex-start; justify-content: center; gap: 4px; padding: 16px 8px 14px; background: linear-gradient(#eaf5ff, #fffaf0); }
+.sitem { flex: 1 1 0; min-width: 0; max-width: 118px; text-align: center; font-size: 13.5px; line-height: 1.5; }
+.sdisc { display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; max-width: 100%; margin: 0 auto 6px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(18, 38, 58, .14); } .sdisc .kemo { font-size: 32px; } .sdisc .sword { font-size: 17px; }
+.sarr { color: #f0930f; font-size: 18px; line-height: 58px; flex: none; }
+.svs { position: relative; display: grid; grid-template-columns: 1fr 1fr; } .svs > div { padding: 16px 18px 14px; text-align: center; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; align-items: center; gap: 6px; } .svs > div:first-child { background: #e4f2ff; } .svs > div:last-child { background: #fff0dc; }
+.sbig.kemo { font-size: 46px; } .sbig.sword { font-size: 27px; line-height: 1.9; }
+.svsm { position: absolute; left: 50%; top: 42px; transform: translate(-50%, -50%); min-width: 34px; height: 34px; padding: 0 6px; border-radius: 17px; background: #fff; color: #c8313f; font-weight: 700; line-height: 34px; text-align: center; box-shadow: 0 2px 6px rgba(18, 38, 58, .2); }
+.shub { padding: 14px 8px; background: linear-gradient(#fff6e3, #eef8ff); text-align: center; } .shc { display: inline-flex; flex-direction: column; align-items: center; padding: 8px 18px; border-radius: 18px; background: #fff; border: 2px solid #f0b34c; line-height: 1.5; } .shs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; } .shs .sitem { flex: 0 1 92px; max-width: 110px; padding-top: 22px; position: relative; } .shs .sitem::before { content: ''; position: absolute; left: 50%; top: 2px; height: 18px; border-left: 2.5px dashed #f0b34c; }
+.stalk { position: relative; padding: 14px 12px; min-height: 130px; display: flex; flex-direction: column; gap: 10px; justify-content: center; } .stalk .sbg { position: absolute; inset: 0; opacity: .55; } .stalk .sbg svg { width: 100%; height: 100%; max-height: none; }
+.sline { position: relative; display: flex; align-items: center; gap: 10px; } .sline.sr { flex-direction: row-reverse; } .sline .kemo { font-size: 44px; flex: none; }
+.sbub { background: #fff; border: 1.5px solid #c9d6e4; border-radius: 16px; padding: 7px 13px; font-size: 14.5px; line-height: 1.6; font-weight: 600; }
+.schips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px 8px; padding: 18px 10px; background: #f4f8ff; background-image: linear-gradient(#e3ecfa 1px, transparent 1px), linear-gradient(90deg, #e3ecfa 1px, transparent 1px); background-size: 18px 18px; } .sbr { flex-basis: 100%; height: 0; }
+.schip { display: inline-flex; flex-direction: column; align-items: center; padding: 7px 13px; border-radius: 13px; color: #fff; font-size: 19px; line-height: 1.45; box-shadow: 0 3px 0 rgba(18, 38, 58, .18); } .schip small { font-size: 12.5px; font-weight: 600; } .schip b { font-family: 'STIX Two Text', 'Cambria Math', 'Kantumruy Pro', "Noto Color Emoji", serif; }
+.s0 { background: #0b63a8; } .s1 { background: #b8323f; } .s2 { background: #217a51; } .s3 { background: #7443a8; } .s4 { background: #a65308; } .sop { font-size: 24px; font-weight: 700; color: #12263a; }
+.klist li.ki { list-style: none; display: flex; gap: 11px; align-items: center; margin-left: -1.1em; } .klist li.ki::before { display: none; } .klist li.ki .kemo { font-size: 28px; flex: none; width: 40px; text-align: center; }

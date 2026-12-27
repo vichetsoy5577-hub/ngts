@@ -712,7 +712,7 @@
     if (b.html) return '<div class="bk">' + b.html + '</div>'; /* the school's own book content, see lessons-chem8.js */
     if (b.xh) return '<div class="box ex bk"><div class="bl">' + esc(b.xh) + '</div><div class="exq">' + b.q + '</div>' +
       '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' + b.s + '</div></div>';
-    if (b.list) return '<ul class="klist">' + b.list.map(function (x) { return '<li>' + mx(x) + '</li>'; }).join('') + '</ul>';
+    if (b.list) return '<ul class="klist">' + b.list.map(function (x, i) { return b.icons && b.icons[i] ? '<li class="ki"><span class="kemo">' + b.icons[i] + '</span><span>' + mx(x) + '</span></li>' : '<li>' + mx(x) + '</li>'; }).join('') + '</ul>';
     if (b.vt) return varTable(b.vt);
     if (b.tb) return dataTable(b.tb, b.wrap);
     if (b.pt) return CHEM.table(b.pt);
@@ -737,7 +737,7 @@
       return '<section class="card lesson' + (sec.important ? ' imp' : '') + '"><h2>' + (sec.important ? '<span class="impb">' + esc(t('important')) + '</span>' : '') + two(sec.h) + '</h2>' + sec.blocks.map(function (b) { return block(b, k++); }).join('') + '</section>';
     }).join('');
     render('<a class="back" href="#home">‹ ' + esc(t('back')) + '</a><div class="lessonhead"><div class="muted" style="font-size:13px">' + (c.label === false ? esc(classLabel(c.grade, c.track)) : esc(c.label || (t('chapter') + ' ' + kmNum(c.n)))) + ' · ' + esc(ct[0]) + '</div>' +
-      '<h1>' + esc(l.label || (t('lesson') + ' ' + kmNum(l.n))) + ' · ' + esc(lt[0]) + '</h1>' + (lt[1] ? '<div class="t2">' + esc(lt[1]) + '</div>' : '') + '</div>' +
+      '<h1>' + esc(l.label || (t('lesson') + ' ' + kmNum(l.n))) + ' · ' + esc(lt[0]) + '</h1>' + (lt[1] ? '<div class="t2">' + esc(lt[1]) + '</div>' : '') + '</div>' + (l.cover || '') + /* the picture of the title, see scene.js */
       '<div class="card"><h2>' + esc(t('goals')) + '</h2><ol class="goals">' + l.goals.map(function (g) { return '<li>' + two(g) + '</li>'; }).join('') + '</ol></div>' +
       body + '<div class="card center"><h2>' + esc(t('nowPractice')) + '</h2><div class="exlist" id="prac"><div class="spinner"></div></div></div>');
     [].forEach.call($app.querySelectorAll('[data-lab]'), function (el) { NGTS_LAB.bind(el, mx); });
