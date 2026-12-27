@@ -170,7 +170,7 @@
   window.mathShow = function (str, isChem) {
     chem = isChem === true;
     if (chem) str = String(str).replace(/ \((s|l|g|aq)\)/g, '\u00a0($1)').replace(/→ \?/g, '→\u00a0?'); /* a state stays with its formula */
-    str = String(str == null ? '' : str).replace(/=\u0338/g, '≠');
+    str = String(str == null ? '' : str).replace(/=\u0338/g, '≠').replace(/ ([។៖?!])/g, '\u00a0$1'); /* a full stop never starts a line */
     str = str ? '<span class="mx">' + run(str) + '</span>' : '';
     chem = false;
     return str;

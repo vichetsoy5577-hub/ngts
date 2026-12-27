@@ -538,3 +538,25 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 .fig:has(.biofig) { max-width: none; }
 .biofig { display: block; width: 100%; height: auto; margin: 0 auto; color: var(--ink, currentColor); font-family: inherit; }
 .dt.cmp { table-layout: fixed; } .dt.cmp td { width: 50%; }
+
+/* picture tools of kit.js */
+.s-science { background: #e3f6f1; color: #0f766e; } .s-social { background: #fdeee4; color: #b4491b; }
+.kemo { font-size: 40px; line-height: 1.2; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.kcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.kcard { position: relative; min-height: 142px; padding: 10px; border: 1.5px solid #cfe3f3; border-radius: 14px; background: #fff; cursor: pointer; line-height: 1.5; }
+.kcard .kf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; } .kcard .kb { display: none; font-size: 15px; }
+.kcard.on { background: var(--blue-soft); border-color: var(--blue); } .kcard.on .kf { display: none; } .kcard.on .kb { display: block; }
+.kcard svg, .kpair svg { width: 64px; height: 64px; display: block; }
+.kmatch { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px; } .kmatch > div, .korder { display: grid; gap: 8px; }
+.kpair { min-height: 58px; padding: 6px 12px; border: 1.5px solid #cfe3f3; border-radius: 12px; background: #fff; cursor: pointer; line-height: 1.5; display: flex; align-items: center; justify-content: center; text-align: center; }
+.kpair .kemo { font-size: 32px; } .kpair.on { border-color: var(--blue); background: var(--blue-soft); } .kpair.ok { border-color: var(--good); background: var(--good-soft); }
+.korder .kpair { justify-content: flex-start; text-align: left; gap: 10px; } .korder i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #e6eef5; font-style: normal; font-weight: 700; display: grid; place-items: center; } .korder .ok i { background: var(--good); color: #fff; }
+.no { animation: kno .4s; border-color: var(--bad) !important; } @keyframes kno { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .no { animation: none; } }
+.kone { min-height: 64px; display: grid; place-items: center; margin: 4px 0 12px; padding: 10px; font-size: 19px; font-weight: 600; text-align: center; background: #fff; border: 1.5px dashed #9cc7e6; border-radius: 14px; }
+.kgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; } .kgroups .btn { width: 100%; }
+.kin { display: grid; gap: 5px; margin-top: 8px; } .kin span { font-size: 15px; background: #fff; border-radius: 8px; padding: 3px 8px; } .kin span span { padding: 0; background: none; }
+.kmsg { min-height: 40px; margin-top: 10px; text-align: center; color: var(--good); } .kmsg .chip { color: var(--ink); }
+/* lists of the younger grades' lessons (story.js) */
+.klist { margin: 0 0 12px; padding-left: 22px; } .klist li { margin: 4px 0; line-height: 1.9; } .klist li::marker { color: var(--blue); }
+@media (max-width: 560px) { .dt { font-size: 14.5px; } .dt th, .dt td { padding: 6px 6px; } }

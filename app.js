@@ -95,7 +95,9 @@
     history: { km: 'ប្រវត្តិវិទ្យា', en: 'History', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5M5 19.5h14M7 10v7M12 10v7M17 10v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
     geography: { km: 'ភូមិវិទ្យា', en: 'Geography', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
     civics: { km: 'សីលធម៌-ពលរដ្ឋវិជ្ជា', en: 'Moral and civic education', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3.2 3.2 0 0 0 6 0zM19 7l-3 7a3.2 3.2 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    earth: { km: 'ផែនដី និងបរិស្ថានវិទ្យា', en: 'Earth and environmental science', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 19l7-12 4 7 2-3 7 8zM7 10.5l2 1.5 2-1.5M18 4a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+    earth: { km: 'ផែនដី និងបរិស្ថានវិទ្យា', en: 'Earth and environmental science', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 19l7-12 4 7 2-3 7 8zM7 10.5l2 1.5 2-1.5M18 4a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    science: { km: 'វិទ្យាសាស្ត្រ', en: 'Science', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9.5 4h5M10.500 4v6L5 19a1 1 0 0 0 1 1.500h12a1 1 0 0 0 1-1.500l-5.500-9V4M7.500 15.500h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    social: { km: 'សិក្សាសង្គម', en: 'Social studies', icon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6M2.500 20a5.500 5.500 0 0 1 11 0M16.500 7a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M16 15a5 5 0 0 1 5.500 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
   };
 
   /* ---------- storage ---------- */
@@ -710,6 +712,7 @@
     if (b.html) return '<div class="bk">' + b.html + '</div>'; /* the school's own book content, see lessons-chem8.js */
     if (b.xh) return '<div class="box ex bk"><div class="bl">' + esc(b.xh) + '</div><div class="exq">' + b.q + '</div>' +
       '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' + b.s + '</div></div>';
+    if (b.list) return '<ul class="klist">' + b.list.map(function (x) { return '<li>' + mx(x) + '</li>'; }).join('') + '</ul>';
     if (b.vt) return varTable(b.vt);
     if (b.tb) return dataTable(b.tb, b.wrap);
     if (b.pt) return CHEM.table(b.pt);
@@ -720,7 +723,7 @@
     if (b.lab) return '<div class="lab" data-lab="' + esc(b.lab) + '"></div>';
     if (b.fig) return '<div class="fig">' + NGTS_DRAW.picture(b.fig[1], b.fig[0]) + '</div>';
     if (b.formulas) return '<div class="box formula"><div class="bl">' + esc(t('formulas')) + '</div>' + b.formulas.map(function (f) { return '<div class="fx">' + mx(f) + '</div>'; }).join('') + '</div>';
-    if (b.ex) return '<div class="box ex"><div class="bl">' + esc(t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +
+    if (b.ex) return '<div class="box ex"><div class="bl">' + esc(b.ask ? t('q') : t('example')) + '</div><p class="exq">' + two(b.ex) + '</p>' +
       '<button type="button" class="linkbtn sol" data-sol="' + k + '">' + esc(t('showSol')) + '</button><div class="solbox" id="sol' + k + '" hidden>' +
       b.sol.map(function (line) { return '<div class="fx">' + two(line) + '</div>'; }).join('') + '</div></div>';
     return '';
