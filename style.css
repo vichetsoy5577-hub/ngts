@@ -581,3 +581,111 @@ button.pe { cursor: pointer; } .pe small { display: block; font-size: 8.5px; opa
 .schip { display: inline-flex; flex-direction: column; align-items: center; padding: 7px 13px; border-radius: 13px; color: #fff; font-size: 19px; line-height: 1.45; box-shadow: 0 3px 0 rgba(18, 38, 58, .18); } .schip small { font-size: 12.5px; font-weight: 600; } .schip b { font-family: 'STIX Two Text', 'Cambria Math', 'Kantumruy Pro', "Noto Color Emoji", serif; }
 .s0 { background: #0b63a8; } .s1 { background: #b8323f; } .s2 { background: #217a51; } .s3 { background: #7443a8; } .s4 { background: #a65308; } .sop { font-size: 24px; font-weight: 700; color: #12263a; }
 .klist li.ki { list-style: none; display: flex; gap: 11px; align-items: center; margin-left: -1.1em; } .klist li.ki::before { display: none; } .klist li.ki .kemo { font-size: 28px; flex: none; width: 40px; text-align: center; }
+
+/* ---------- picture games for kindergarten and Grade 1 (kids.js) ---------- */
+.kdoor { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 16px 18px; border-radius: 22px; background: linear-gradient(120deg, #ffd54f, #ff8a65); color: #3e2723; text-decoration: none; box-shadow: 0 5px 0 #e07a3f; }
+.kdoor > span:nth-child(2) { flex: 1; min-width: 0; }
+.kdoor b { display: block; font-size: 20px; line-height: 1.5; }
+.kdoor small { display: block; font-size: 14px; }
+.kdpics { font-size: 30px; white-space: nowrap; }
+.kgo { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #e64a19; font-size: 20px; }
+.kids { position: relative; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.kids button, .kids a { touch-action: manipulation; }
+.kids button { cursor: pointer; }
+.kids button:focus-visible, .kids a:focus-visible { outline: 4px solid #1e88e5; outline-offset: 3px; }
+.ksky { position: relative; overflow: hidden; text-align: center; padding: 18px 16px 6px; border-radius: 28px; background: linear-gradient(#81d4fa, #e1f5fe 62%, #a5d66f 62%, #8bc34a); }
+.ksky .kround { position: absolute; left: 14px; top: 14px; }
+.ksky h1 { margin: 4px 56px 0; font-size: 28px; line-height: 1.5; color: #01579b; }
+.ksky p { margin: 0 0 6px; color: #0b4a72; }
+.kparade { display: flex; justify-content: center; gap: 10px; font-size: 44px; line-height: 1.25; }
+.kparade span { animation: khop 2.4s ease-in-out infinite; }
+.kparade span:nth-child(even) { animation-delay: .5s; }
+@keyframes khop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+.kshelf h2 { margin: 20px 0 10px; font-size: 21px; }
+.ktiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.ktile { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 152px; padding: 12px 8px 10px; border-radius: 24px; background: #fff; border: 4px solid var(--k); box-shadow: 0 5px 0 var(--k); color: var(--ink); text-decoration: none; text-align: center; }
+.ktile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--k); }
+.ktile b { font-size: 46px; line-height: 1.4; white-space: nowrap; }
+.ktile b sub { font-size: 30px; vertical-align: baseline; }
+.ktile span { font-weight: 600; font-size: 16px; line-height: 1.5; }
+.ktile em { font-style: normal; font-size: 20px; line-height: 1.2; letter-spacing: 2px; color: #d5dde3; }
+.ktile em i { font-style: normal; } .ktile em .on { color: #f9a825; }
+.kstick { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
+.kstick span { display: grid; place-items: center; height: 56px; border-radius: 16px; background: #e8eef3; color: #9fb0bd; font-size: 24px; }
+.kstick .on { background: #fff8e1; font-size: 34px; box-shadow: inset 0 0 0 2px #ffd54f; }
+.kpar { margin: 18px 0; padding: 12px 16px; border-radius: 16px; background: #fff; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.kgame { max-width: 720px; margin: 0 auto; }
+.kbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.kround { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #1e88e5; color: #fff; font-size: 26px; line-height: 1; text-decoration: none; box-shadow: 0 4px 0 #1565c0; }
+.kround:active { transform: translateY(3px); box-shadow: 0 1px 0 #1565c0; }
+.kspk { background: #fb8c00; box-shadow: 0 4px 0 #ef6c00; }
+.kname { flex: 1; text-align: center; font-size: 21px; line-height: 1.5; }
+.kdots { flex: 1; display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+.kdots i { width: 17px; height: 17px; border-radius: 50%; background: #d6e0e8; } .kdots .on { background: #43a047; } .kdots .so { background: #ffb300; }
+.ktop { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 14px; padding: 12px; border-radius: 26px; background: #fff; }
+.kopts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.kopts[data-n="3"] { grid-template-columns: repeat(3, 1fr); }
+.kopt { position: relative; min-height: 132px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 4px solid #cfdde8; border-radius: 26px; background: #fff; box-shadow: 0 5px 0 #cfdde8; }
+.kopts:first-child .kopt { min-height: 176px; }
+.ksay { text-align: center; color: var(--muted); margin: 14px 0 0; }
+.kopt:active { transform: translateY(4px); box-shadow: 0 1px 0 #cfdde8; }
+.kopt.yes { border-color: #43a047; box-shadow: 0 5px 0 #43a047; background: #e8f5e9; animation: kyes .5s; }
+.kopt.dim { opacity: .35; }
+.no { animation: kno .45s; }
+@keyframes kyes { 50% { transform: scale(1.09); } }
+@keyframes kno { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.kpic { font-size: 76px; line-height: 1.25; }
+.kpic.huge { font-size: 120px; line-height: 1.2; } .kpic.mid { font-size: 48px; } .kpic.little { font-size: 44px; } .kpic.giant { font-size: 128px; line-height: 1.15; }
+.kpic.dark { filter: brightness(0); opacity: .82; }
+.kshape { width: 96px; height: 96px; }
+.knum, .kltr { font-size: 64px; line-height: 1.5; font-weight: 700; color: #0d47a1; }
+.kltr { font-family: KidsKhmer, "Kantumruy Pro", sans-serif; line-height: 1.7; }
+.kopt small { color: var(--muted); font-size: 18px; line-height: 1; }
+.kread { font: 700 64px/1.8 KidsKhmer, "Kantumruy Pro", sans-serif; color: #6a1b9a; }
+.kheap { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; max-width: 420px; }
+.kitem { border: 0; background: none; padding: 2px; font-size: 50px; line-height: 1.2; border-radius: 14px; transition: transform .15s; }
+.kitem.on { background: #fff3c4; transform: scale(1.12); }
+.kheap.mini { gap: 2px; max-width: 190px; } .kheap.mini .kitem { font-size: 36px; }
+.ksum { display: flex; align-items: center; gap: 10px; } .ksum > b { font-size: 44px; color: #d81b60; }
+.keq { font-size: 32px; font-weight: 700; line-height: 1.6; }
+.kline { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
+.kline i { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 16px; border: 4px dashed #fb8c00; color: #fb8c00; font: 700 32px/1 "Kantumruy Pro", sans-serif; }
+.krow { display: flex; justify-content: center; gap: 18px; margin-top: 14px; }
+.kbig { display: grid; place-items: center; width: 104px; height: 92px; border: 0; border-radius: 28px; background: #1e88e5; box-shadow: 0 5px 0 #1565c0; font-size: 44px; line-height: 1; text-decoration: none; }
+.kbig.green { background: #43a047; box-shadow: 0 5px 0 #2e7d32; } .kbig.small { width: 84px; height: 68px; font-size: 34px; background: #eceff1; box-shadow: 0 4px 0 #b0bec5; }
+.ktrace { max-width: min(480px, calc(100vh - 250px)); min-width: 260px; margin: 0 auto; border-radius: 28px; background: #fff; border: 4px solid #ffcc80; overflow: hidden; }
+.ktrace canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; touch-action: none; }
+.kpaint { height: min(60vh, 520px); border-radius: 26px; border: 4px solid #c5e1a5; background: #fff; overflow: hidden; }
+.kpaint canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.kpal { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.kpal button { width: 50px; height: 50px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 2px #cfdde8; padding: 0; font-size: 28px; line-height: 1; background: #fff; }
+.kpal .on { box-shadow: 0 0 0 5px #1e88e5; }
+.kshow { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.kcard { flex: 1; max-width: 380px; min-height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 5px solid #90caf9; border-radius: 30px; background: #fff; padding: 6px; }
+.kcard b { font: 700 104px/1.55 KidsKhmer, "Kantumruy Pro", sans-serif; color: #0d47a1; }
+.kcard b i { font: 700 60px/1 "Kantumruy Pro", sans-serif; color: #78909c; }
+.kcard span { font-size: 62px; line-height: 1.2; } .kcard .tiny { font-size: 30px; max-width: 200px; }
+.kcard small { font-size: 26px; line-height: 1.7; } .kcard u { text-decoration: none; color: #e53935; }
+.kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 9px; }
+.kcell { height: 66px; border: 3px solid #cfdde8; border-radius: 16px; background: #fff; font: 700 28px/1.6 KidsKhmer, "Kantumruy Pro", sans-serif; }
+.kcell.on { background: #bbdefb; border-color: #1e88e5; }
+.kmem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 480px; margin: 0 auto; }
+.kflip { position: relative; aspect-ratio: 1; border: 0; border-radius: 22px; background: #d81b60; font-size: 52px; line-height: 1; box-shadow: 0 4px 0 #ad1457; padding: 0; }
+.kflip b { display: none; } .kflip.up { background: #fff; box-shadow: inset 0 0 0 4px #f8bbd0; } .kflip.up span { display: none; } .kflip.up b { display: block; font-size: 60px; }
+.kflip.ok { box-shadow: inset 0 0 0 5px #43a047; background: #e8f5e9; }
+.kbub { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 10px 0; }
+.kbub button { width: 92px; height: 92px; border: 0; border-radius: 50%; color: #fff; font-size: 42px; font-weight: 700; line-height: 1; box-shadow: inset -8px -8px 0 rgba(0, 0, 0, .14), inset 9px 9px 0 rgba(255, 255, 255, .25); transition: transform .2s, opacity .2s; }
+.kbub .pop { opacity: .16; transform: scale(.7); }
+.kwin { overflow: hidden; text-align: center; padding: 30px 12px 34px; border-radius: 28px; background: linear-gradient(#fff8e1, #ffe082); max-width: 720px; margin: 0 auto; }
+.kwin p { font-size: 28px; font-weight: 700; margin: 0; }
+.kstars { font-size: 76px; line-height: 1.1; color: #e6d6a5; } .kstars .on { color: #f9a825; display: inline-block; animation: kyes .7s; }
+.kgift { font-size: 120px; line-height: 1.25; animation: khop 1.4s infinite; }
+.kconf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.kconf i { position: absolute; top: -20px; width: 11px; height: 17px; border-radius: 3px; animation: kfall 2.6s linear 2 both; }
+@keyframes kfall { to { transform: translateY(620px) rotate(560deg); } }
+@media (max-width: 480px) {
+  .kopts { gap: 10px; } .kopts[data-n="3"]:not(:first-child) .kopt { min-height: 118px; } .kopts[data-n="3"] .kpic { font-size: 62px; } .kopts[data-n="3"] .kshape { width: 78px; height: 78px; }
+  .ktiles { grid-template-columns: repeat(2, 1fr); gap: 12px; } .kpic.giant { font-size: 108px; } .kdpics { font-size: 24px; } .kdoor b { font-size: 18px; }
+  .kshow .kround { width: 50px; height: 50px; font-size: 20px; } .kdots i { width: 13px; height: 13px; } .kbub button { width: 82px; height: 82px; }
+}
+@media (prefers-reduced-motion: reduce) { .kids * { animation: none !important; } }

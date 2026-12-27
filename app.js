@@ -373,7 +373,7 @@
       '<label class="field"><span>' + esc(t('password')) + '</span><input type="password" id="sp" maxlength="64" autocomplete="new-password"><small class="muted">' + esc(t('pwHint')) + '</small></label>' +
       '<label class="field"><span>' + esc(t('password2')) + '</span><input type="password" id="sp2" maxlength="64" autocomplete="new-password"></label>' +
       '<p class="err" id="werr"></p><button class="btn block" type="submit">' + esc(t('signup')) + '</button></form>';
-    render('<div class="card hero">' + logoHtml('hero-logo') + '<h1>' + esc(t('welcome')) + '</h1><p class="sub">' + esc(t('welcomeSub')) + '</p></div>' +
+    render('<div class="card hero">' + logoHtml('hero-logo') + '<h1>' + esc(t('welcome')) + '</h1><p class="sub">' + esc(t('welcomeSub')) + '</p></div>' + window.NGTS_KIDS.card() +
       '<div class="tabs"><button data-a="login" class="' + (authTab === 'login' ? 'on' : '') + '">' + esc(t('login')) + '</button><button data-a="signup" class="' + (authTab === 'signup' ? 'on' : '') + '">' + esc(t('signup')) + '</button></div>' +
       (authTab === 'login' ? loginForm : signupForm));
     [].forEach.call($app.querySelectorAll('[data-a]'), function (b) { b.onclick = function () { authTab = b.dataset.a; viewWelcome(); }; });
@@ -502,9 +502,9 @@
         (student.className ? ' · ' + esc(student.className) : '') + ' · <button class="linkbtn" id="cls">' + esc(t('changeClass')) + '</button> · <button class="linkbtn" id="chg">' + esc(t('logout')) + '</button></div></div>' +
         '<a class="btn ghost" href="#results">' + esc(t('myResults')) + '</a></div>' +
         (Number(student.grade) === 12 && !student.track ? '<div class="card pick"><p>' + esc(t('pickTrack')) + '</p><div class="row"><button class="btn" data-tr="sci">' + esc(classLabel(12, 'sci')) + '</button><button class="btn" data-tr="soc">' + esc(classLabel(12, 'soc')) + '</button></div></div>' : '') +
-        window.NGTS_TOOLS.cards(Number(student.grade)) +
+        (Number(student.grade) <= 3 ? window.NGTS_KIDS.card() : '') + (Number(student.grade) <= 2 ? '' : window.NGTS_TOOLS.cards(Number(student.grade))) +
         (subjects.length > 1 ? '<div class="chips">' + chips + '</div>' : '') +
-        chapterHtml + (cards ? (chapterHtml ? '<h2 style="margin-top:18px">' + esc(t('moreEx')) + '</h2>' : '') + '<div class="exlist">' + cards + '</div>' : (chapterHtml ? '' : '<div class="empty card">' + esc(t('noEx')) + '</div>')));
+        chapterHtml + (cards ? (chapterHtml ? '<h2 style="margin-top:18px">' + esc(t('moreEx')) + '</h2>' : '') + '<div class="exlist">' + cards + '</div>' : (chapterHtml || Number(student.grade) <= 2 ? '' : '<div class="empty card">' + esc(t('noEx')) + '</div>')));
 
       document.getElementById('chg').onclick = logout;
       [].forEach.call($app.querySelectorAll('.chap'), function (d) { d.ontoggle = function () { if (d.open) store('openCh', d.dataset.ch); }; });
@@ -951,12 +951,14 @@
 
   /* ---------- router ---------- */
   function route() {
-    setBanner(); chem = phys = false;
+    setBanner(); chem = phys = false; window.NGTS_KIDS.stop();
     var h = location.hash.replace(/^#\/?/, '');
     var m = h.match(/^ex[-\/](.+)$/);
     if (m) return viewExercise(decodeURIComponent(m[1]));
     var lm = h.match(/^lesson-(.+)$/);
     if (lm) return viewLesson(decodeURIComponent(lm[1]));
+    var kg = h.match(/^kids(?:-(\w+))?$/);
+    if (kg) { render('<div></div>'); return window.NGTS_KIDS.open(kg[1], $app.firstChild); }
     var tm = h.match(/^tool-(\w+)$/);
     if (tm) return viewTool(tm[1]);
     var sm = h.match(/^my-(\d+)$/);
