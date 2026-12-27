@@ -4,6 +4,8 @@
  *   ? question | answer | answer line 2     c picture|name|text  (cards, and a matching game at the end; #name takes a drawing from pics.i)
  *   s: group|group  then  s 0 thing         (sorting game)      o step|step|step  (ordering game)
  *   w word|meaning      (new words)         anything else is a paragraph
+ *   ^ background picture picture   the picture under the title      ~ kind of picture ...   a picture, both as in scene.js
+ *   - with a small picture first   puts that picture before the list item
  * NGTS_STORY({id, subject, grade, n, title, pics, text, tests}) adds one chapter. */
 (function () {
   'use strict';
@@ -30,7 +32,13 @@
       else if (k === '= ') add({ rule: v });
       else if (k === ': ') add({ def: v });
       else if (k === '! ') add({ note: v });
-      else if (k === '- ') { if (last && last.list) last.list.push(v); else add({ list: [v] }); }
+      else if (k === '- ') {
+        var ic = v.match(/^([^\x00-\x7f\u00a0-\u00ff\u1780-\u17ff\u2000-\u20cf]\S*) (.*)$/); if (ic) v = ic[2];
+        if (last && last.list) last.list.push(v); else add({ list: [v], icons: [] });
+        if (ic) last.icons[last.list.length - 1] = ic[1];
+      }
+      else if (k === '~ ') add({ html: window.NGTS_SCENE.draw(v, S.h) });
+      else if (k === '^ ') L.cover = window.NGTS_SCENE.cover(v, L.title_km);
       else if (k === '| ') { var row = v.replace(/\|$/, '').split('|').map(function (x) { return x.trim(); }); if (last && last.tb) last.tb.push(row); else add({ tb: [row], wrap: true }); }
       else if (k === '? ') { list = v.split('|'); add({ ask: 1, ex: list[0].trim(), sol: list.slice(1).map(function (x) { return x.trim(); }) }); }
       else if (k === 'c ') {

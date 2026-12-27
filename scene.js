@@ -74,6 +74,9 @@
     var at = [[180, 92, 84], [78, 104, 52], [284, 104, 52], [124, 40, 34], [240, 40, 34]];
     return '<div class="scene cover">' + svg(bg, list.map(function (x, i) { var q = at[i]; return /^[\x00-\x7f\u1780-\u17ff\u00b0-\u00f7\u2212]+$/.test(x) ? t(q[0], q[1] + q[2] * 0.28, lab(x), { b: 1, s: q[2] * 0.8, c: ['#0b63a8', '#c8313f', '#2f9e6b', '#8a4fc0', '#d97706'][i] }) : emo(x, q[0], q[1], q[2]); }).join(''), label) + '</div>';
   }
+  /* one picture line, and one title picture: also used by story.js */
+  function draw(line, label) { var k = split(line); return '<div class="scene k-' + k[0] + '">' + KIND[k[0]](k[1].split('|'), label) + '</div>'; }
+  window.NGTS_SCENE = { draw: draw, cover: function (line, label) { var a = line.trim().split(/\s+/); return cover(a[0], a.slice(1), label); } };
   window.NGTS_SCENES = function (text) {
     var by = {}, L = null;
     window.NGTS_CHAPTERS.forEach(function (ch) { ch.lessons.forEach(function (l) { by[l.id] = l; }); });
@@ -83,8 +86,7 @@
       m = line.match(/^(\d+)(-)? (.*)$/); if (!m) return;
       sec = L.sections[+m[1]];
       if (m[2]) { sec.blocks.filter(function (b) { return b.list; })[0].icons = m[3].split('|'); return; }
-      var k = split(m[3]);
-      sec.blocks.unshift({ html: '<div class="scene k-' + k[0] + '">' + KIND[k[0]](k[1].split('|'), sec.h) + '</div>' });
+      sec.blocks.unshift({ html: draw(m[3], sec.h) });
     });
   };
 })();
